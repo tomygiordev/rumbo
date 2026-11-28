@@ -7,9 +7,9 @@
 
 Extensión gratuita (Manifest V3) para navegadores de escritorio basados en Chromium que elige en qué dispositivo de audio suena cada pestaña: el video por los parlantes, la llamada o la música por los auriculares, sin cambiar la salida general de la computadora.
 
-Antes se llamaba **Salida de audio**. Es la misma extensión: el repositorio, la página y el archivo `salida-de-audio.zip` conservan ese nombre.
+Antes se llamaba **Salida de audio**. Es la misma extensión, ahora en el repositorio `rumbo`.
 
-**[Página del proyecto](https://tomygiordev.github.io/salida-de-audio/)** · **[Descargar ZIP](https://github.com/tomygiordev/salida-de-audio/releases/latest/download/salida-de-audio.zip)** · **[English](https://tomygiordev.github.io/salida-de-audio/en/)**
+**[Página del proyecto](https://tomygiordev.github.io/rumbo/)** · **[Descargar ZIP](https://github.com/tomygiordev/rumbo/releases/latest/download/rumbo.zip)** · **[English](https://tomygiordev.github.io/rumbo/en/)**
 
 ## Compatibilidad
 
@@ -22,7 +22,7 @@ Antes se llamaba **Salida de audio**. Es la misma extensión: el repositorio, la
 
 1. Descargá el ZIP y descomprimilo en una carpeta que vaya a quedar ahí (el navegador carga la extensión desde esa carpeta).
 2. Abrí la página de extensiones (`chrome://extensions`, `edge://extensions`, `brave://extensions`, `opera://extensions` o `vivaldi://extensions`) y activá el modo de desarrollador. Los nombres de los botones pueden variar un poco según el navegador.
-3. Hacé clic en **Cargar descomprimida** y elegí la carpeta `salida-de-audio` (si clonaste el repositorio, la carpeta `extension`).
+3. Hacé clic en **Cargar descomprimida** y elegí la carpeta `rumbo` (si clonaste el repositorio, la carpeta `extension`).
 4. Abrí Rumbo, presioná **Habilitar dispositivos** y aceptá el permiso.
 
 ## Uso
@@ -55,8 +55,8 @@ Los íconos se regeneran con `node extension/tools/make-icons.mjs`. La marca, la
 
 ## In English
 
-**Rumbo** is a free browser extension that lets you choose the audio output device for each tab, for example a video on your speakers and a call on your headphones. It is made for desktop Chromium browsers (version 116 or later); the automated test passed in Brave and Edge. It is not in any extension store: download the ZIP and load it unpacked. The extension's interface is in Spanish. More details on the [English page](https://tomygiordev.github.io/salida-de-audio/en/).
+**Rumbo** is a free browser extension that lets you choose the audio output device for each tab, for example a video on your speakers and a call on your headphones. It is made for desktop Chromium browsers (version 116 or later); the automated test passed in Brave and Edge. It is not in any extension store: download the ZIP and load it unpacked. The extension's interface is in Spanish. More details on the [English page](https://tomygiordev.github.io/rumbo/en/).
 
 ## Problemas y sugerencias
 
-Abrí un [issue](https://github.com/tomygiordev/salida-de-audio/issues).
+Abrí un [issue](https://github.com/tomygiordev/rumbo/issues).
