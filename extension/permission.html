@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="es">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Permiso de audio — Salida de audio</title>
+    <link rel="stylesheet" href="permission.css" />
+  </head>
+  <body>
+    <main class="card">
+      <h1 class="title">Permiso para listar salidas de audio</h1>
+
+      <p class="copy">
+        Brave y Chromium solo muestran los nombres de tus parlantes y auriculares cuando la
+        extensión tiene permiso de micrófono para su propio origen.
+      </p>
+
+      <p class="copy">
+        <strong>No se graba ni se escucha nada.</strong> Esta página pide el permiso una sola vez,
+        cierra la pista de inmediato y únicamente habilita la lista de dispositivos de salida.
+      </p>
+
+      <div id="status-box" class="status" role="status" aria-live="polite">
+        Verificando estado del permiso...
+      </div>
+
+      <div class="actions">
+        <button id="request-btn" type="button" class="btn btn-primary">
+          Otorgar permiso
+        </button>
+        <button id="close-btn" type="button" class="btn" hidden>
+          Cerrar pestaña
+        </button>
+      </div>
+    </main>
+
+    <script type="module" src="permission.js"></script>
+  </body>
+</html>

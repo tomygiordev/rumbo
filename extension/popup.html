@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="es">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Salida de audio</title>
+    <link rel="stylesheet" href="popup.css" />
+  </head>
+  <body>
+    <main class="popup">
+      <header class="header">
+        <h1 class="title">Salida de audio</h1>
+        <p id="tab-title" class="tab-title"></p>
+      </header>
+
+      <div id="error-box" class="notice notice-error" role="alert" hidden></div>
+
+      <section id="permission-box" class="notice notice-warn" hidden>
+        <p class="notice-text">
+          Para ver los nombres de tus dispositivos de salida hace falta habilitar el permiso de
+          audio una sola vez. No se graba nada.
+        </p>
+        <button id="permission-btn" type="button" class="btn btn-primary">
+          Habilitar dispositivos
+        </button>
+      </section>
+
+      <section class="section" aria-labelledby="devices-heading">
+        <div class="section-head">
+          <h2 id="devices-heading" class="section-title">Esta pestaña</h2>
+          <span id="route-status" class="status-pill" hidden></span>
+        </div>
+        <ul id="device-list" class="device-list"></ul>
+        <p id="empty-devices" class="muted-note" hidden>
+          No se detectaron otros dispositivos de salida.
+        </p>
+      </section>
+
+      <section id="other-tabs-section" class="section section-divider" aria-labelledby="other-heading" hidden>
+        <h2 id="other-heading" class="section-title">Otras pestañas</h2>
+        <ul id="other-tabs-list" class="routed-list"></ul>
+      </section>
+
+      <footer class="footer">
+        <span id="shortcut-hint" class="shortcut-hint">Atajo: Alt+Shift+A</span>
+      </footer>
+    </main>
+
+    <script type="module" src="popup.js"></script>
+  </body>
+</html>
