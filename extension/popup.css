@@ -1,45 +1,49 @@
+/* Rumbo — paleta "Estudio cobalto" (ver brand/README.md). Solo estos colores, con alfa:
+   abismo #070B2B · noche #0F1C6B · cobalto #2442E0 · celeste #8FA6FF
+   porcelana #F4F1E8 · mandarina #FF7A3D (acción principal) · menta #5FF2C4 (foco) */
 :root {
   color-scheme: light dark;
-  --bg: #ffffff;
-  --surface: #f5f6f8;
-  --surface-hover: #ebedf2;
-  --surface-active: #e8f0fe;
-  --border: #dcdfe6;
-  --text: #181a1f;
-  --text-muted: #5c6370;
-  --accent: #1d4ed8;
-  --accent-hover: #1e40af;
-  --accent-text: #ffffff;
-  --accent-subtle-text: #1e40af;
-  --danger-bg: #fef2f2;
-  --danger-border: #fecaca;
-  --danger-text: #991b1b;
-  --warn-bg: #fffbeb;
-  --warn-border: #fde68a;
-  --warn-text: #92400e;
-  --focus: #2563eb;
+  --bg: #F4F1E8;
+  --surface: rgb(15 28 107 / 0.06);
+  --surface-hover: rgb(15 28 107 / 0.11);
+  --surface-active: rgb(36 66 224 / 0.12);
+  --border: rgb(15 28 107 / 0.16);
+  --text: #070B2B;
+  --text-muted: rgb(7 11 43 / 0.68);
+  --accent: #2442E0;
+  --accent-hover: #0F1C6B;
+  --accent-text: #070B2B;
+  --accent-subtle-text: #2442E0;
+  --primary: #FF7A3D;
+  --danger-bg: rgb(255 122 61 / 0.16);
+  --danger-border: rgb(255 122 61 / 0.7);
+  --danger-text: #070B2B;
+  --warn-bg: rgb(255 122 61 / 0.08);
+  --warn-border: rgb(255 122 61 / 0.4);
+  --warn-text: #070B2B;
+  --focus: #2442E0;
 }
 
 @media (prefers-color-scheme: dark) {
   :root {
-    --bg: #181a1e;
-    --surface: #22252b;
-    --surface-hover: #2c3038;
-    --surface-active: #1e2d4a;
-    --border: #323741;
-    --text: #eef0f4;
-    --text-muted: #9aa2b1;
-    --accent: #60a5fa;
-    --accent-hover: #93c5fd;
-    --accent-text: #0f172a;
-    --accent-subtle-text: #93c5fd;
-    --danger-bg: #2f1719;
-    --danger-border: #7f1d1d;
-    --danger-text: #fca5a5;
-    --warn-bg: #2b210e;
-    --warn-border: #78350f;
-    --warn-text: #fcd34d;
-    --focus: #60a5fa;
+    --bg: #070B2B;
+    --surface: rgb(15 28 107 / 0.6);
+    --surface-hover: rgb(36 66 224 / 0.28);
+    --surface-active: rgb(36 66 224 / 0.34);
+    --border: rgb(143 166 255 / 0.22);
+    --text: #F4F1E8;
+    --text-muted: rgb(244 241 232 / 0.68);
+    --accent: #8FA6FF;
+    --accent-hover: #F4F1E8;
+    --accent-text: #070B2B;
+    --accent-subtle-text: #8FA6FF;
+    --danger-bg: rgb(255 122 61 / 0.16);
+    --danger-border: rgb(255 122 61 / 0.6);
+    --danger-text: #F4F1E8;
+    --warn-bg: rgb(255 122 61 / 0.08);
+    --warn-border: rgb(255 122 61 / 0.35);
+    --warn-text: #F4F1E8;
+    --focus: #5FF2C4;
   }
 }
 
@@ -67,16 +71,28 @@ body {
 }
 
 .header {
-  display: flex;
-  flex-direction: column;
-  gap: 2px;
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: center;
+  column-gap: 9px;
+  row-gap: 1px;
+}
+
+.brand-mark {
+  grid-row: span 2;
+  display: block;
+  width: 26px;
+  height: 26px;
 }
 
 .title {
   margin: 0;
-  font-size: 15px;
-  font-weight: 600;
-  letter-spacing: -0.01em;
+  font-family: Bahnschrift, "DIN Condensed", "Arial Narrow", system-ui, sans-serif;
+  font-size: 16px;
+  font-weight: 700;
+  font-stretch: condensed;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
 }
 
 .tab-title {
@@ -294,15 +310,16 @@ body {
 }
 
 .btn-primary {
-  border-color: var(--accent);
-  background: var(--accent);
-  color: var(--accent-text);
+  border-color: var(--primary, #FF7A3D);
+  background: var(--primary, #FF7A3D);
+  color: #070B2B;
   font-weight: 600;
 }
 
 .btn-primary:hover:not(:disabled) {
-  background: var(--accent-hover);
-  border-color: var(--accent-hover);
+  background: var(--primary, #FF7A3D);
+  border-color: #070B2B;
+  box-shadow: 0 0 0 1px #070B2B inset;
 }
 
 .btn-release {

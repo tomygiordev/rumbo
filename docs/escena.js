@@ -1,4 +1,4 @@
-/* Salida de audio — escena del hero, grano, revelados y coreografía de scroll.
+/* Rumbo — escena del hero, grano, revelados y coreografía de scroll.
    Todo el movimiento usa transform/opacity, corre en requestAnimationFrame y
    se detiene fuera de pantalla o con la pestaña oculta. Si algo falla, el
    contenido ya es visible: las clases que ocultan solo se agregan al final. */
@@ -286,7 +286,8 @@
 
   /* ---------- Coreografía de scroll ---------- */
   const barra = document.querySelector("[data-barra]");
-  const instalar = document.getElementById("instalar");
+  // por clase: el id cambia según el idioma (#instalar / #install)
+  const instalar = document.querySelector("section.instalar");
   const pistaPasos = document.querySelector(".pasos-pista");
   const cierre = document.querySelector("[data-cierre]");
   const pasos = Array.from(document.querySelectorAll(".paso"));

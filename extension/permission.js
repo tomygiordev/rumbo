@@ -14,7 +14,7 @@ function setStatus(kind, message) {
 
 function formatGrantedMessage(count) {
   if (count === 0) {
-    return 'Permiso otorgado. Ya podés cerrar esta pestaña y usar Salida de audio.';
+    return 'Permiso otorgado. Ya podés cerrar esta pestaña y usar Rumbo.';
   }
   const noun = count === 1 ? 'dispositivo de salida' : 'dispositivos de salida';
   return `Permiso otorgado. Se detectaron ${count} ${noun}. Ya podés cerrar esta pestaña.`;

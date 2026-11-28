@@ -1,42 +1,55 @@
+/* Rumbo — paleta "Estudio cobalto" (ver brand/README.md). */
 :root {
   color-scheme: light dark;
-  --bg: #f5f6f8;
-  --card: #ffffff;
-  --border: #dcdfe6;
-  --text: #181a1f;
-  --text-muted: #5c6370;
-  --accent: #1d4ed8;
-  --accent-hover: #1e40af;
-  --accent-text: #ffffff;
-  --ok-bg: #f0fdf4;
-  --ok-border: #bbf7d0;
-  --ok-text: #166534;
-  --danger-bg: #fef2f2;
-  --danger-border: #fecaca;
-  --danger-text: #991b1b;
-  --info-bg: #f5f6f8;
-  --focus: #2563eb;
+  --bg: #F4F1E8;
+  --card: #F4F1E8;
+  --border: rgb(15 28 107 / 0.16);
+  --text: #070B2B;
+  --text-muted: rgb(7 11 43 / 0.7);
+  --primary: #FF7A3D;
+  --ok-bg: rgb(95 242 196 / 0.22);
+  --ok-border: rgb(15 28 107 / 0.3);
+  --ok-text: #070B2B;
+  --danger-bg: rgb(255 122 61 / 0.16);
+  --danger-border: rgb(255 122 61 / 0.7);
+  --danger-text: #070B2B;
+  --info-bg: rgb(15 28 107 / 0.06);
+  --focus: #2442E0;
 }
 
 @media (prefers-color-scheme: dark) {
   :root {
-    --bg: #111317;
-    --card: #181a1e;
-    --border: #323741;
-    --text: #eef0f4;
-    --text-muted: #9aa2b1;
-    --accent: #60a5fa;
-    --accent-hover: #93c5fd;
-    --accent-text: #0f172a;
-    --ok-bg: #12281c;
-    --ok-border: #166534;
-    --ok-text: #86efac;
-    --danger-bg: #2f1719;
-    --danger-border: #7f1d1d;
-    --danger-text: #fca5a5;
-    --info-bg: #22252b;
-    --focus: #60a5fa;
+    --bg: #070B2B;
+    --card: #0F1C6B;
+    --border: rgb(143 166 255 / 0.28);
+    --text: #F4F1E8;
+    --text-muted: rgb(244 241 232 / 0.72);
+    --ok-bg: rgb(95 242 196 / 0.12);
+    --ok-border: rgb(95 242 196 / 0.5);
+    --ok-text: #F4F1E8;
+    --danger-bg: rgb(255 122 61 / 0.16);
+    --danger-border: rgb(255 122 61 / 0.6);
+    --danger-text: #F4F1E8;
+    --info-bg: rgb(7 11 43 / 0.45);
+    --focus: #5FF2C4;
   }
+}
+
+.brand {
+  margin: 0 0 4px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-family: Bahnschrift, "DIN Condensed", "Arial Narrow", system-ui, sans-serif;
+  font-size: 15px;
+  font-weight: 700;
+  font-stretch: condensed;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+
+.brand img {
+  display: block;
 }
 
 *,
@@ -135,15 +148,16 @@ body {
 }
 
 .btn-primary {
-  border-color: var(--accent);
-  background: var(--accent);
-  color: var(--accent-text);
+  border-color: var(--primary);
+  background: var(--primary);
+  color: #070B2B;
   font-weight: 600;
 }
 
 .btn-primary:hover:not(:disabled) {
-  border-color: var(--accent-hover);
-  background: var(--accent-hover);
+  border-color: #070B2B;
+  background: var(--primary);
+  box-shadow: 0 0 0 1px #070B2B inset;
 }
 
 button:focus-visible {

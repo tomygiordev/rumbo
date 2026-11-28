@@ -1,9 +1,11 @@
 {
   "manifest_version": 3,
-  "name": "Salida de audio",
-  "version": "1.0.1",
+  "name": "Rumbo: salida de audio por pestaña",
+  "short_name": "Rumbo",
+  "version": "1.1.0",
   "minimum_chrome_version": "116",
-  "description": "Cambiá el dispositivo de salida de audio por pestaña.",
+  "description": "Elegí el dispositivo de salida de audio de cada pestaña: el video en los parlantes, la llamada en los auriculares.",
+  "homepage_url": "https://tomygiordev.github.io/salida-de-audio/",
   "permissions": [
     "tabCapture",
     "offscreen",
@@ -17,7 +19,7 @@
     "128": "icons/icon128.png"
   },
   "action": {
-    "default_title": "Salida de audio",
+    "default_title": "Rumbo",
     "default_popup": "popup.html",
     "default_icon": {
       "16": "icons/icon16.png",

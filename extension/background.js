@@ -13,9 +13,9 @@ const PERMISSION_PATH = 'permission.html';
 const COMMAND_CYCLE = 'cycle-output';
 
 const BADGE_TEXT = 'ON';
-const BADGE_BG_COLOR = '#1d4ed8';
-const BADGE_TEXT_COLOR = '#ffffff';
-const DEFAULT_TITLE = 'Salida de audio';
+const BADGE_BG_COLOR = '#FF7A3D'; // mandarina (brand/README.md)
+const BADGE_TEXT_COLOR = '#070B2B'; // abismo
+const DEFAULT_TITLE = 'Rumbo';
 
 const STORAGE_ERRORS_KEY = 'transientTabErrors';
 const TRANSIENT_ERROR_TTL_MS = 20_000;

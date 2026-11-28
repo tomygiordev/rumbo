@@ -1,20 +1,24 @@
-/* Salida de audio — simulador interactivo y botón de copiar.
-   Es una simulación visual: no usa APIs de audio ni reproduce sonido. */
+/* Rumbo — simulador interactivo y botón de copiar.
+   Es una simulación visual: no usa APIs de audio ni reproduce sonido.
+   Los textos salen en el idioma del <html lang> (es por defecto, en). */
 (() => {
   "use strict";
 
+  const EN = (document.documentElement.lang || "").slice(0, 2) === "en";
+  const t = (es, en) => (EN ? en : es);
+
   const DEVICES = [
-    { id: "default", label: "Predeterminado del sistema", routed: false },
-    { id: "speakers", label: "Parlantes de escritorio", routed: true },
-    { id: "headphones", label: "Auriculares USB", routed: true },
+    { id: "default", label: t("Predeterminado del sistema", "System default"), routed: false },
+    { id: "speakers", label: t("Parlantes de escritorio", "Desktop speakers"), routed: true },
+    { id: "headphones", label: t("Auriculares USB", "USB headphones"), routed: true },
   ];
 
   const state = {
     activeTabId: "video",
     showPermissionBox: false,
     tabs: [
-      { id: "video", title: "Video en vivo", deviceId: "speakers", tono: "mandarina" },
-      { id: "call", title: "Llamada o música", deviceId: "headphones", tono: "menta" },
+      { id: "video", title: t("Video en vivo", "Live video"), deviceId: "speakers", tono: "mandarina" },
+      { id: "call", title: t("Llamada o música", "Call or music"), deviceId: "headphones", tono: "menta" },
     ],
   };
 
@@ -62,7 +66,7 @@
 
     tabTitleEl.textContent = currentTab.title;
     routeStatusEl.hidden = !currentDevice.routed;
-    routeStatusEl.textContent = currentDevice.routed ? "Personalizado" : "";
+    routeStatusEl.textContent = currentDevice.routed ? t("Personalizado", "Custom") : "";
     extBadgeEl.hidden = !currentDevice.routed;
 
     permissionBoxEl.hidden = !state.showPermissionBox;
@@ -91,7 +95,7 @@
       if (isSelected) {
         const tag = document.createElement("span");
         tag.className = "device-tag";
-        tag.textContent = "Activo";
+        tag.textContent = t("Activo", "Active");
         btn.append(tag);
       }
       btn.addEventListener("click", () => selectDeviceForActiveTab(device.id, true));
@@ -120,8 +124,8 @@
       const releaseBtn = document.createElement("button");
       releaseBtn.type = "button";
       releaseBtn.className = "btn btn-release";
-      releaseBtn.textContent = "Liberar";
-      releaseBtn.setAttribute("aria-label", `Liberar salida de ${tab.title}`);
+      releaseBtn.textContent = t("Liberar", "Release");
+      releaseBtn.setAttribute("aria-label", t(`Liberar salida de ${tab.title}`, `Release output of ${tab.title}`));
       releaseBtn.addEventListener("click", () => releaseTab(tab.id));
       li.append(meta, releaseBtn);
       otherFragment.appendChild(li);
@@ -148,7 +152,10 @@
       btn.setAttribute("aria-pressed", esActual ? "true" : "false");
       btn.setAttribute(
         "aria-label",
-        `${tab.title}: suena en ${getDevice(tab.deviceId).label}. Seleccionar esta pestaña.`
+        t(
+          `${tab.title}: suena en ${getDevice(tab.deviceId).label}. Seleccionar esta pestaña.`,
+          `${tab.title}: plays on ${getDevice(tab.deviceId).label}. Select this tab.`
+        )
       );
     });
 
@@ -161,7 +168,7 @@
       btn.classList.toggle("recibe-call", recibe.some((t) => t.id === "call"));
       const esDelActual = actual.deviceId === id;
       btn.setAttribute("aria-pressed", esDelActual ? "true" : "false");
-      btn.setAttribute("aria-label", `Mandar ${actual.title} a ${dev.label}`);
+      btn.setAttribute("aria-label", t(`Mandar ${actual.title} a ${dev.label}`, `Send ${actual.title} to ${dev.label}`));
     });
   }
 
@@ -359,7 +366,12 @@
     state.activeTabId = tabId;
     const tab = getTab(tabId);
     renderAll();
-    announce(`Pestaña seleccionada: ${tab.title}. Salida actual: ${getDevice(tab.deviceId).label}.`);
+    announce(
+      t(
+        `Pestaña seleccionada: ${tab.title}. Salida actual: ${getDevice(tab.deviceId).label}.`,
+        `Selected tab: ${tab.title}. Current output: ${getDevice(tab.deviceId).label}.`
+      )
+    );
   }
 
   function selectDeviceForActiveTab(deviceId, desdeMenu) {
@@ -373,8 +385,8 @@
     }
     announce(
       dev.routed
-        ? `${tab.title} ahora suena en ${dev.label}.`
-        : `${tab.title} liberada: vuelve a ${dev.label}.`
+        ? t(`${tab.title} ahora suena en ${dev.label}.`, `${tab.title} now plays on ${dev.label}.`)
+        : t(`${tab.title} liberada: vuelve a ${dev.label}.`, `${tab.title} released: back to ${dev.label}.`)
     );
   }
 
@@ -384,7 +396,7 @@
     renderAll();
     const currentActiveBtn = deviceListEl.querySelector(".device-btn.is-active");
     if (currentActiveBtn) currentActiveBtn.focus({ preventScroll: true });
-    announce(`${tab.title} liberada: vuelve a Predeterminado del sistema.`);
+    announce(t(`${tab.title} liberada: vuelve a ${DEVICES[0].label}.`, `${tab.title} released: back to ${DEVICES[0].label}.`));
   }
 
   let timerAtajo = 0;
@@ -401,7 +413,7 @@
       if (shortcutHintEl) shortcutHintEl.classList.remove("is-pulsed");
       if (cycleBtnEl) cycleBtnEl.classList.remove("destello");
     }, 700);
-    announce(`Atajo Alt+Shift+A: ${tab.title} cambió a ${next.label}.`);
+    announce(t(`Atajo Alt+Shift+A: ${tab.title} cambió a ${next.label}.`, `Alt+Shift+A shortcut: ${tab.title} switched to ${next.label}.`));
   }
 
   simTabBtns.forEach((btn) => btn.addEventListener("click", () => setActiveTab(btn.dataset.simTab)));
@@ -418,8 +430,8 @@
       renderPopup();
       announce(
         state.showPermissionBox
-          ? "Mostrando el aviso de permiso único en la simulación."
-          : "Aviso de permiso oculto."
+          ? t("Mostrando el aviso de permiso único en la simulación.", "Showing the one-time permission notice in the simulation.")
+          : t("Aviso de permiso oculto.", "Permission notice hidden.")
       );
     });
   }
@@ -430,7 +442,7 @@
       renderPopup();
       const activeBtn = deviceListEl.querySelector(".device-btn.is-active");
       if (activeBtn) activeBtn.focus({ preventScroll: true });
-      announce("Permiso simulado habilitado. Dispositivos visibles.");
+      announce(t("Permiso simulado habilitado. Dispositivos visibles.", "Simulated permission granted. Devices visible."));
     });
   }
 
@@ -476,6 +488,9 @@
 /* ---------- Página de extensiones según el navegador + copiar ---------- */
 (() => {
   "use strict";
+
+  const EN = (document.documentElement.lang || "").slice(0, 2) === "en";
+  const t = (es, en) => (EN ? en : es);
 
   const NAVEGADORES = {
     chrome: { nombre: "Chrome", dir: "chrome://extensions" },
@@ -526,7 +541,10 @@
   const detectado = detectar();
   elegir(detectado || "chrome");
   if (detectado && detectadoEl) {
-    detectadoEl.textContent = `Elegimos ${NAVEGADORES[detectado].nombre} porque parece ser el navegador que estás usando.`;
+    detectadoEl.textContent = t(
+      `Elegimos ${NAVEGADORES[detectado].nombre} porque parece ser el navegador que estás usando.`,
+      `We picked ${NAVEGADORES[detectado].nombre} because it looks like the browser you are using.`
+    );
     detectadoEl.hidden = false;
   }
 
@@ -559,10 +577,13 @@
 
     window.clearTimeout(copyResetTimer);
     if (copied) {
-      if (copyLabel) copyLabel.textContent = "Copiada";
+      if (copyLabel) copyLabel.textContent = t("Copiada", "Copied");
       copyBtn.classList.add("copiado");
       if (copyStatus) {
-        copyStatus.textContent = `Dirección copiada. Pegala en la barra de direcciones de ${nav.nombre}.`;
+        copyStatus.textContent = t(
+          `Dirección copiada. Pegala en la barra de direcciones de ${nav.nombre}.`,
+          `Address copied. Paste it into the ${nav.nombre} address bar.`
+        );
       }
     } else if (extUrlEl) {
       const selection = window.getSelection();
@@ -572,10 +593,10 @@
         selection.removeAllRanges();
         selection.addRange(range);
       }
-      if (copyStatus) copyStatus.textContent = "Texto seleccionado: apretá Ctrl+C para copiarlo.";
+      if (copyStatus) copyStatus.textContent = t("Texto seleccionado: apretá Ctrl+C para copiarlo.", "Text selected: press Ctrl+C to copy it.");
     }
     copyResetTimer = window.setTimeout(() => {
-      if (copyLabel) copyLabel.textContent = "Copiar dirección";
+      if (copyLabel) copyLabel.textContent = t("Copiar dirección", "Copy address");
       copyBtn.classList.remove("copiado");
     }, 2400);
   }

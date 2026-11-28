@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">
+  <url>
+    <loc>https://tomygiordev.github.io/salida-de-audio/</loc>
+    <lastmod>2026-11-28</lastmod>
+    <xhtml:link rel="alternate" hreflang="es" href="https://tomygiordev.github.io/salida-de-audio/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://tomygiordev.github.io/salida-de-audio/en/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://tomygiordev.github.io/salida-de-audio/" />
+  </url>
+  <url>
+    <loc>https://tomygiordev.github.io/salida-de-audio/en/</loc>
+    <lastmod>2026-11-28</lastmod>
+    <xhtml:link rel="alternate" hreflang="es" href="https://tomygiordev.github.io/salida-de-audio/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://tomygiordev.github.io/salida-de-audio/en/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://tomygiordev.github.io/salida-de-audio/" />
+  </url>
+</urlset>

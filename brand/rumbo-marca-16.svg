@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16" width="16" height="16" role="img" aria-labelledby="t">
+  <title id="t">Rumbo</title>
+  <!-- Variante para 16 px: sin borde ni detalle interior en los jacks, trazos más gruesos. -->
+  <rect width="16" height="16" rx="3.5" fill="#2442E0"/>
+  <path d="M6.5 7 C6.5 10 4 9.5 4 12" fill="none" stroke="#FF7A3D" stroke-width="2" stroke-linecap="round"/>
+  <path d="M9.5 7 C9.5 10 12 9.5 12 12" fill="none" stroke="#5FF2C4" stroke-width="2" stroke-linecap="round"/>
+  <circle cx="4" cy="12.5" r="2" fill="#FF7A3D"/>
+  <circle cx="12" cy="12.5" r="2" fill="#5FF2C4"/>
+  <path d="M1.5 7.5 Q3 7.5 3 6 V4.5 Q3 3 4.5 3 H11.5 Q13 3 13 4.5 V6 Q13 7.5 14.5 7.5 Z" fill="#F4F1E8"/>
+</svg>

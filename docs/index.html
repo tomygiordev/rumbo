@@ -3,15 +3,104 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>Salida de audio — Elegí por dónde suena cada pestaña</title>
+    <title>Rumbo: salida de audio por pestaña para Chrome y Chromium</title>
     <meta
       name="description"
-      content="Extensión gratuita (Manifest V3) para navegadores Chromium de escritorio, como Chrome, Edge, Brave, Opera o Vivaldi. Elegí el dispositivo de salida de audio de cada pestaña."
+      content="Extensión gratuita para elegir la salida de audio de cada pestaña: el video en los parlantes, la llamada en los auriculares. Para Chromium de escritorio."
     />
+    <link rel="canonical" href="https://tomygiordev.github.io/salida-de-audio/" />
+    <link rel="alternate" hreflang="es" href="https://tomygiordev.github.io/salida-de-audio/" />
+    <link rel="alternate" hreflang="en" href="https://tomygiordev.github.io/salida-de-audio/en/" />
+    <link rel="alternate" hreflang="x-default" href="https://tomygiordev.github.io/salida-de-audio/" />
     <meta name="color-scheme" content="dark" />
     <meta name="theme-color" content="#070B2B" />
-    <link rel="icon" type="image/png" href="icon128.png" />
+    <link rel="icon" href="favicon.ico" sizes="32x32" />
+    <link rel="icon" href="favicon.svg" type="image/svg+xml" />
+    <link rel="apple-touch-icon" href="apple-touch-icon.png" />
+    <link rel="manifest" href="site.webmanifest" />
+
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="Rumbo" />
+    <meta property="og:locale" content="es_AR" />
+    <meta property="og:locale:alternate" content="en_US" />
+    <meta property="og:title" content="Rumbo: elegí por dónde suena cada pestaña" />
+    <meta property="og:description" content="Extensión gratuita para navegadores Chromium de escritorio: cada pestaña con su propia salida de audio, sin tocar la salida general de la computadora." />
+    <meta property="og:url" content="https://tomygiordev.github.io/salida-de-audio/" />
+    <meta property="og:image" content="https://tomygiordev.github.io/salida-de-audio/og-rumbo.jpg" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content="Logo de Rumbo y el texto «Elegí por dónde suena cada pestaña», junto a una ilustración de un parlante y unos auriculares conectados con cables de luz." />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="Rumbo: elegí por dónde suena cada pestaña" />
+    <meta name="twitter:description" content="Salida de audio por pestaña para navegadores Chromium de escritorio. Gratis y sin conexiones de red." />
+    <meta name="twitter:image" content="https://tomygiordev.github.io/salida-de-audio/og-rumbo.jpg" />
+    <meta name="twitter:image:alt" content="Logo de Rumbo junto a un parlante y unos auriculares conectados con cables de luz." />
+
     <link rel="stylesheet" href="styles.css" />
+
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@graph": [
+          {
+            "@type": "SoftwareApplication",
+            "@id": "https://tomygiordev.github.io/salida-de-audio/#app",
+            "name": "Rumbo",
+            "alternateName": ["Salida de audio", "Rumbo: salida de audio por pestaña"],
+            "description": "Extensión para navegadores Chromium de escritorio que elige el dispositivo de salida de audio de cada pestaña.",
+            "applicationCategory": "BrowserApplication",
+            "applicationSubCategory": "Extensión de navegador",
+            "browserRequirements": "Navegador Chromium de escritorio, versión 116 o posterior",
+            "softwareVersion": "1.1.0",
+            "inLanguage": "es",
+            "isAccessibleForFree": true,
+            "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" },
+            "url": "https://tomygiordev.github.io/salida-de-audio/",
+            "downloadUrl": "https://github.com/tomygiordev/salida-de-audio/releases/latest/download/salida-de-audio.zip",
+            "installUrl": "https://tomygiordev.github.io/salida-de-audio/#instalar",
+            "codeRepository": "https://github.com/tomygiordev/salida-de-audio",
+            "image": "https://tomygiordev.github.io/salida-de-audio/icon-512.png"
+          },
+          {
+            "@type": "FAQPage",
+            "@id": "https://tomygiordev.github.io/salida-de-audio/#preguntas",
+            "inLanguage": "es",
+            "mainEntity": [
+              {
+                "@type": "Question",
+                "name": "¿Puedo escuchar una pestaña en los auriculares y otra en los parlantes?",
+                "acceptedAnswer": { "@type": "Answer", "text": "Sí. Con Rumbo elegís el dispositivo de salida de cada pestaña por separado: por ejemplo, un video en los parlantes y una llamada o música en los auriculares, al mismo tiempo." }
+              },
+              {
+                "@type": "Question",
+                "name": "¿Cambia la salida de audio de toda la computadora?",
+                "acceptedAnswer": { "@type": "Answer", "text": "No. Solo cambia por dónde suena cada pestaña que elijas. La salida general del sistema y el resto de las aplicaciones siguen igual, y no toca el micrófono." }
+              },
+              {
+                "@type": "Question",
+                "name": "¿En qué navegadores funciona?",
+                "acceptedAnswer": { "@type": "Answer", "text": "Está hecha para navegadores Chromium de escritorio, versión 116 o posterior, como Chrome, Edge, Brave, Opera o Vivaldi. La prueba automatizada pasó en Brave y Edge; en los demás no está verificada. No funciona en Firefox, Safari ni en celulares." }
+              },
+              {
+                "@type": "Question",
+                "name": "¿Está en la Chrome Web Store?",
+                "acceptedAnswer": { "@type": "Answer", "text": "No. Rumbo no está publicada en ninguna tienda de extensiones. Se descarga gratis como ZIP desde GitHub y se carga descomprimida con el modo de desarrollador del navegador." }
+              },
+              {
+                "@type": "Question",
+                "name": "¿Por qué pide permiso de micrófono? ¿Graba algo?",
+                "acceptedAnswer": { "@type": "Answer", "text": "No graba nada. Chromium solo muestra los nombres de los dispositivos de audio si la extensión tiene permiso de micrófono. Rumbo lo pide una vez, cierra la pista de inmediato y lo usa solo para listar tus salidas. No usa scripts de contenido, no pide permisos sobre sitios web, no hace pedidos de red ni rastrea." }
+              },
+              {
+                "@type": "Question",
+                "name": "¿Rumbo es la extensión que antes se llamaba «Salida de audio»?",
+                "acceptedAnswer": { "@type": "Answer", "text": "Sí. Es la misma extensión con un nombre nuevo desde la versión 1.1.0. El archivo de descarga sigue llamándose salida-de-audio.zip y la dirección de la página no cambió." }
+              }
+            ]
+          }
+        ]
+      }
+    </script>
   </head>
   <body>
     <!--
@@ -142,13 +231,30 @@
           <path class="f-porcelana-06" d="M15 15 h70 l-40 100 h-30 z" />
         </symbol>
 
-        <!-- Marca: parlante con dos ondas -->
+        <!-- Marca Rumbo: una pestaña de la que salen dos cables de luz, cada uno a su jack (brand/rumbo-marca.svg) -->
         <symbol id="s-marca" viewBox="0 0 32 32">
-          <rect class="f-cobalto" x="1" y="1" width="30" height="30" rx="8" />
-          <rect class="s-celeste-50" x="1.5" y="1.5" width="29" height="29" rx="7.5" fill="none" stroke-width="1" />
-          <path class="f-porcelana" d="M8 13 h3.5 l5 -4.5 v15 l-5 -4.5 h-3.5 z" />
-          <path class="s-mandarina" d="M19.5 13 q2.4 3 0 6" fill="none" stroke-width="2" stroke-linecap="round" />
-          <path class="s-menta" d="M22.5 10.5 q4.6 5.5 0 11" fill="none" stroke-width="2" stroke-linecap="round" />
+          <rect class="f-cobalto" width="32" height="32" rx="8" />
+          <rect class="s-celeste-30" x="0.5" y="0.5" width="31" height="31" rx="7.5" fill="none" stroke-width="1" />
+          <path class="s-mandarina" d="M13 13 C13 19 8 18.5 8 23" fill="none" stroke-width="3" stroke-linecap="round" />
+          <path class="s-menta" d="M19 13 C19 19 24 18.5 24 23" fill="none" stroke-width="3" stroke-linecap="round" />
+          <circle class="f-mandarina" cx="8" cy="24.5" r="3.6" />
+          <circle class="f-noche" cx="8" cy="24.5" r="1.4" />
+          <circle class="f-menta" cx="24" cy="24.5" r="3.6" />
+          <circle class="f-noche" cx="24" cy="24.5" r="1.4" />
+          <path class="f-porcelana" d="M4 13.5 Q6.5 13.5 6.5 11 V9 Q6.5 6 9.5 6 H22.5 Q25.5 6 25.5 9 V11 Q25.5 13.5 28 13.5 Z" />
+        </symbol>
+
+        <!-- Logotipo «rumbo»: trazo monolínea; la «o» es un jack con la señal mandarina (brand/rumbo-logotipo.svg) -->
+        <symbol id="s-logotipo" viewBox="0 0 124 38">
+          <g class="s-porcelana" fill="none" stroke-width="6" stroke-linejoin="round">
+            <path d="M3 34 V14 M3 24 C3 19 7 17 13 17" />
+            <path d="M22 14 V25 C22 29 24.5 31 28 31 C31.5 31 34 29 34 25 M34 14 V34" />
+            <path d="M46 34 V14 M46 23 C46 19 48 17 51 17 C54 17 56 19 56 23 V34 M56 23 C56 19 58 17 61 17 C64 17 66 19 66 23 V34" />
+            <path d="M78 3 V34" />
+            <circle cx="87" cy="24" r="7" />
+            <circle cx="113" cy="24" r="7" />
+          </g>
+          <circle class="f-mandarina" cx="113" cy="24" r="2.6" />
         </symbol>
 
         <symbol id="i-descarga" viewBox="0 0 24 24">
@@ -164,9 +270,9 @@
 
     <header class="barra" data-barra>
       <div class="barra__interior">
-        <a class="marca" href="#inicio" aria-label="Salida de audio, inicio">
+        <a class="marca" href="#inicio" aria-label="Rumbo, inicio">
           <svg class="marca__icono" width="32" height="32" aria-hidden="true"><use href="#s-marca" /></svg>
-          <span class="marca__nombre">Salida de audio</span>
+          <svg class="marca__logotipo" width="78" height="24" viewBox="0 0 124 38" aria-hidden="true"><use href="#s-logotipo" /></svg>
         </a>
 
         <button
@@ -186,7 +292,9 @@
           <a href="#instalar">Instalación</a>
           <a href="#privacidad">Privacidad</a>
           <a href="#limites">Límites</a>
+          <a href="#preguntas">Preguntas</a>
           <a href="https://github.com/tomygiordev/salida-de-audio" target="_blank" rel="noopener noreferrer">Código</a>
+          <a class="nav__idioma" href="en/" hreflang="en" lang="en">English</a>
         </nav>
 
         <a
@@ -206,13 +314,14 @@
         <div class="hero__grilla">
           <div class="hero__copia">
             <h1 id="hero-titulo" class="hero__titulo" data-revelar>
+              <span class="hero__antetitulo">Rumbo · salida de audio por pestaña</span>
               <span class="linea">Elegí por dónde</span>
               <span class="linea"><span class="suena">suena<svg class="suena__onda" viewBox="0 0 200 20" preserveAspectRatio="none" aria-hidden="true"><path d="M0 10 Q 12.5 0 25 10 T 50 10 T 75 10 T 100 10 T 125 10 T 150 10 T 175 10 T 200 10" /></svg></span> cada pestaña.</span>
             </h1>
             <p class="hero__bajada" data-revelar>
-              Dejá un video en los parlantes y pasá una llamada o una pestaña de
-              música a los auriculares, sin cambiar la salida general de la
-              computadora.
+              Rumbo es una extensión gratuita para tu navegador: dejá un video
+              en los parlantes y pasá una llamada o una pestaña de música a los
+              auriculares, sin cambiar la salida general de la computadora.
             </p>
 
             <div class="hero__acciones" data-revelar>
@@ -236,8 +345,8 @@
 
             <ul class="hero__datos" aria-label="En resumen" data-revelar>
               <li>Gratis</li>
-              <li>Manifest V3</li>
-              <li>Chrome, Edge, Brave, Opera, Vivaldi</li>
+              <li>Chromium de escritorio 116+</li>
+              <li>Probada en Brave y Edge</li>
               <li>Atajo <kbd>Alt</kbd>+<kbd>Shift</kbd>+<kbd>A</kbd></li>
             </ul>
           </div>
@@ -608,9 +717,9 @@
                     <span></span><span></span><span></span><span></span>
                   </div>
 
-                  <div class="popup" role="region" aria-label="Réplica del menú Salida de audio">
+                  <div class="popup" role="region" aria-label="Réplica del menú de Rumbo">
                     <header class="header">
-                      <h3 class="title">Salida de audio</h3>
+                      <h3 class="title">Rumbo</h3>
                       <p id="tab-title" class="tab-title">Video en vivo</p>
                     </header>
 
@@ -737,8 +846,9 @@
             </h2>
             <p class="encabezado__bajada" data-revelar>
               No está publicada en ninguna tienda de extensiones: se instala
-              desde la carpeta descomprimida en cualquier navegador Chromium de
-              escritorio, como Chrome, Edge, Brave, Opera o Vivaldi.
+              desde la carpeta descomprimida en un navegador Chromium de
+              escritorio (versión 116 o posterior), como Chrome, Edge, Brave,
+              Opera o Vivaldi.
             </p>
           </header>
 
@@ -841,7 +951,7 @@
               <div class="paso__cuerpo">
                 <h3 class="paso__titulo">Abrí la extensión y tocá «Habilitar dispositivos»</h3>
                 <p class="paso__texto">
-                  Hacé clic en el ícono de <strong>Salida de audio</strong> y
+                  Hacé clic en el ícono de <strong>Rumbo</strong> y
                   presioná <strong>Habilitar dispositivos</strong> por única vez
                   para ver los nombres de tus parlantes y auriculares.
                 </p>
@@ -983,9 +1093,11 @@
               <div class="fila">
                 <dt>Navegadores compatibles</dt>
                 <dd>
-                  Está hecha para navegadores Chromium de escritorio, como
-                  Chrome, Edge, Brave, Opera o Vivaldi. No funciona en Firefox,
-                  Safari ni en celulares.
+                  Está hecha para navegadores Chromium de escritorio, versión
+                  116 o posterior, como Chrome, Edge, Brave, Opera o Vivaldi.
+                  La prueba automatizada pasó en Brave y Edge; en los demás no
+                  está verificada. No funciona en Firefox, Safari ni en
+                  celulares.
                 </dd>
               </div>
               <div class="fila">
@@ -996,6 +1108,74 @@
                 </dd>
               </div>
             </dl>
+          </div>
+        </div>
+      </section>
+
+      <!-- ============ PREGUNTAS FRECUENTES ============
+           Mismo texto que el FAQPage del JSON-LD del <head>: si cambiás uno, cambiá el otro. -->
+      <section id="preguntas" class="preguntas" aria-labelledby="preguntas-titulo">
+        <div class="envoltura preguntas__grilla">
+          <header class="preguntas__cabeza">
+            <h2 id="preguntas-titulo" class="titulo-seccion" data-revelar>Preguntas frecuentes</h2>
+            <p class="encabezado__bajada" data-revelar>
+              Lo que suele preguntar quien busca mandar el audio de una pestaña
+              a otro parlante o a los auriculares.
+            </p>
+          </header>
+          <div class="preguntas__lista">
+            <details class="pregunta" data-revelar>
+              <summary><h3 class="pregunta__titulo">¿Puedo escuchar una pestaña en los auriculares y otra en los parlantes?</h3></summary>
+              <p>
+                Sí. Con Rumbo elegís el dispositivo de salida de cada pestaña por
+                separado: por ejemplo, un video en los parlantes y una llamada o
+                música en los auriculares, al mismo tiempo.
+              </p>
+            </details>
+            <details class="pregunta" data-revelar>
+              <summary><h3 class="pregunta__titulo">¿Cambia la salida de audio de toda la computadora?</h3></summary>
+              <p>
+                No. Solo cambia por dónde suena cada pestaña que elijas. La salida
+                general del sistema y el resto de las aplicaciones siguen igual, y
+                no toca el micrófono.
+              </p>
+            </details>
+            <details class="pregunta" data-revelar>
+              <summary><h3 class="pregunta__titulo">¿En qué navegadores funciona?</h3></summary>
+              <p>
+                Está hecha para navegadores Chromium de escritorio, versión 116 o
+                posterior, como Chrome, Edge, Brave, Opera o Vivaldi. La prueba
+                automatizada pasó en Brave y Edge; en los demás no está
+                verificada. No funciona en Firefox, Safari ni en celulares.
+              </p>
+            </details>
+            <details class="pregunta" data-revelar>
+              <summary><h3 class="pregunta__titulo">¿Está en la Chrome Web Store?</h3></summary>
+              <p>
+                No. Rumbo no está publicada en ninguna tienda de extensiones. Se
+                descarga gratis como ZIP desde GitHub y se carga descomprimida con
+                el modo de desarrollador del navegador.
+              </p>
+            </details>
+            <details class="pregunta" data-revelar>
+              <summary><h3 class="pregunta__titulo">¿Por qué pide permiso de micrófono? ¿Graba algo?</h3></summary>
+              <p>
+                No graba nada. Chromium solo muestra los nombres de los
+                dispositivos de audio si la extensión tiene permiso de micrófono.
+                Rumbo lo pide una vez, cierra la pista de inmediato y lo usa solo
+                para listar tus salidas. No usa scripts de contenido, no pide
+                permisos sobre sitios web, no hace pedidos de red ni rastrea.
+              </p>
+            </details>
+            <details class="pregunta" data-revelar>
+              <summary><h3 class="pregunta__titulo">¿Rumbo es la extensión que antes se llamaba «Salida de audio»?</h3></summary>
+              <p>
+                Sí. Es la misma extensión con un nombre nuevo desde la versión
+                1.1.0. El archivo de descarga sigue llamándose
+                <code>salida-de-audio.zip</code> y la dirección de la página no
+                cambió.
+              </p>
+            </details>
           </div>
         </div>
       </section>
@@ -1058,7 +1238,7 @@
       <div class="envoltura pie__interior">
         <div class="pie__marca">
           <svg width="26" height="26" aria-hidden="true"><use href="#s-marca" /></svg>
-          <span>Salida de audio · Extensión gratuita (Manifest V3)</span>
+          <span>Rumbo · Salida de audio por pestaña · Extensión gratuita (Manifest V3)</span>
         </div>
         <nav class="pie__enlaces" aria-label="Enlaces del proyecto">
           <a href="https://github.com/tomygiordev/salida-de-audio/releases/latest/download/salida-de-audio.zip">Descargar ZIP</a>

@@ -1,5 +1,5 @@
 /* =====================================================================
-   SALIDA DE AUDIO — "Estudio cobalto"
+   RUMBO (antes «Salida de audio») — "Estudio cobalto"
    ---------------------------------------------------------------------
    PALETA (únicos colores de la página; se usan con variantes de alfa
    mediante rgb(var(--c-…) / α) en CSS, SVG y canvas):
@@ -446,14 +446,10 @@ kbd {
   transform: rotate(-8deg) scale(1.06);
 }
 
-.marca__nombre {
-  font-family: var(--f-rotulo);
-  font-size: 1.12rem;
-  font-stretch: 75%;
-  font-weight: 700;
-  letter-spacing: 0.1em;
-  text-transform: uppercase;
-  white-space: nowrap;
+.marca__logotipo {
+  width: 78px;
+  height: 24px;
+  overflow: visible;
 }
 
 .nav {
@@ -604,9 +600,9 @@ kbd {
 }
 
 @media (max-width: 420px) {
-  .marca__nombre {
-    font-size: 1rem;
-    letter-spacing: 0.06em;
+  .marca__logotipo {
+    width: 68px;
+    height: 21px;
   }
   .barra__interior {
     gap: 8px;
@@ -714,6 +710,30 @@ kbd {
 
 .hero__titulo .linea {
   display: block;
+}
+
+/* Antetítulo dentro del h1: nombre + frase descriptiva, como rótulo de equipo */
+.hero__antetitulo {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 0.7em;
+  font-size: clamp(0.82rem, 0.74rem + 0.3vw, 0.98rem);
+  font-weight: 700;
+  letter-spacing: 0.16em;
+  line-height: 1.3;
+  color: var(--menta);
+  text-shadow: none;
+}
+
+.hero__antetitulo::before {
+  content: "";
+  flex: none;
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: var(--menta);
+  box-shadow: 0 0 0 4px rgb(var(--c-menta) / 0.18), 0 0 14px rgb(var(--c-menta) / 0.7);
 }
 
 .hero__titulo .linea:nth-child(2) {
@@ -2807,6 +2827,129 @@ kbd {
 
 .pie__enlaces a:hover {
   color: var(--porcelana);
+}
+
+/* ---------- Idioma en la barra ---------- */
+
+.nav a.nav__idioma {
+  margin-left: 6px;
+  border: 1px solid rgb(var(--c-celeste) / 0.32);
+  color: var(--celeste);
+}
+
+.nav a.nav__idioma::after {
+  display: none;
+}
+
+.nav a.nav__idioma:hover {
+  border-color: rgb(var(--c-celeste) / 0.6);
+  color: var(--porcelana);
+}
+
+@media (max-width: 940px) {
+  .nav a.nav__idioma {
+    margin: 10px 0 0;
+    padding: 10px 12px;
+    align-self: flex-start;
+  }
+}
+
+/* ---------- PREGUNTAS FRECUENTES: fichas de patchera ---------- */
+
+.preguntas {
+  padding: clamp(60px, 8vw, 110px) 0;
+  background:
+    radial-gradient(ellipse 50% 60% at 0% 30%, rgb(var(--c-cobalto) / 0.28), rgb(var(--c-cobalto) / 0) 70%),
+    var(--abismo);
+}
+
+.preguntas__grilla {
+  display: grid;
+  gap: clamp(28px, 4vw, 48px);
+}
+
+@media (min-width: 980px) {
+  .preguntas__grilla {
+    grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.2fr);
+    gap: 64px;
+    align-items: start;
+  }
+  .preguntas__cabeza {
+    position: sticky;
+    top: 110px;
+  }
+}
+
+.preguntas__cabeza {
+  display: grid;
+  gap: 16px;
+}
+
+.preguntas__lista {
+  display: grid;
+  gap: 12px;
+}
+
+.pregunta {
+  border-radius: var(--radio);
+  border: 1px solid rgb(var(--c-celeste) / 0.22);
+  background: linear-gradient(170deg, rgb(var(--c-noche) / 0.85), rgb(var(--c-noche) / 0.35));
+  transition: border-color 0.3s;
+}
+
+.pregunta[open] {
+  border-color: rgb(var(--c-celeste) / 0.45);
+}
+
+.pregunta summary {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 18px 20px;
+  cursor: pointer;
+  list-style: none;
+}
+
+.pregunta summary::-webkit-details-marker {
+  display: none;
+}
+
+/* el jack: se enciende en mandarina cuando la respuesta está abierta */
+.pregunta summary::before {
+  content: "";
+  flex: none;
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  border: 2px solid rgb(var(--c-celeste) / 0.6);
+  background: radial-gradient(circle, var(--abismo) 0 3px, var(--noche) 3.5px);
+  transition: border-color 0.3s, box-shadow 0.3s;
+}
+
+.pregunta[open] summary::before {
+  border-color: var(--mandarina);
+  box-shadow: 0 0 12px rgb(var(--c-mandarina) / 0.6);
+}
+
+.pregunta summary:focus-visible {
+  outline: 2px solid var(--menta);
+  outline-offset: 2px;
+  border-radius: var(--radio);
+}
+
+.pregunta__titulo {
+  font-family: var(--f-texto);
+  font-size: 1.06rem;
+  font-weight: 650;
+  line-height: 1.35;
+  color: var(--porcelana);
+  text-wrap: pretty;
+}
+
+.pregunta p {
+  padding: 0 20px 20px 52px;
+  max-width: 68ch;
+  color: rgb(var(--c-porcelana) / 0.82);
 }
 
 /* ---------- Movimiento reducido ---------- */

@@ -1,0 +1,1188 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Rumbo: per-tab audio output for Chrome and Chromium</title>
+    <meta
+      name="description"
+      content="Free browser extension to choose the audio output device for each tab: video on your speakers, the call on your headphones. For desktop Chromium browsers."
+    />
+    <link rel="canonical" href="https://tomygiordev.github.io/salida-de-audio/en/" />
+    <link rel="alternate" hreflang="es" href="https://tomygiordev.github.io/salida-de-audio/" />
+    <link rel="alternate" hreflang="en" href="https://tomygiordev.github.io/salida-de-audio/en/" />
+    <link rel="alternate" hreflang="x-default" href="https://tomygiordev.github.io/salida-de-audio/" />
+    <meta name="color-scheme" content="dark" />
+    <meta name="theme-color" content="#070B2B" />
+    <link rel="icon" href="../favicon.ico" sizes="32x32" />
+    <link rel="icon" href="../favicon.svg" type="image/svg+xml" />
+    <link rel="apple-touch-icon" href="../apple-touch-icon.png" />
+    <link rel="manifest" href="../site.webmanifest" />
+
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="Rumbo" />
+    <meta property="og:locale" content="en_US" />
+    <meta property="og:locale:alternate" content="es_AR" />
+    <meta property="og:title" content="Rumbo: choose where each tab plays" />
+    <meta property="og:description" content="Free extension for desktop Chromium browsers: give each tab its own audio output without changing your computer’s default output." />
+    <meta property="og:url" content="https://tomygiordev.github.io/salida-de-audio/en/" />
+    <meta property="og:image" content="https://tomygiordev.github.io/salida-de-audio/og-rumbo-en.jpg" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content="Rumbo logo and the words “Choose where each tab plays”, next to an illustration of a speaker and headphones connected by light cables." />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="Rumbo: choose where each tab plays" />
+    <meta name="twitter:description" content="Per-tab audio output for desktop Chromium browsers. Free, with no network requests." />
+    <meta name="twitter:image" content="https://tomygiordev.github.io/salida-de-audio/og-rumbo-en.jpg" />
+    <meta name="twitter:image:alt" content="Rumbo logo next to a speaker and headphones connected by light cables." />
+
+    <link rel="stylesheet" href="../styles.css" />
+
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@graph": [
+          {
+            "@type": "SoftwareApplication",
+            "@id": "https://tomygiordev.github.io/salida-de-audio/#app",
+            "name": "Rumbo",
+            "alternateName": ["Salida de audio", "Rumbo: per-tab audio output"],
+            "description": "Extension for desktop Chromium browsers that chooses the audio output device for each tab.",
+            "applicationCategory": "BrowserApplication",
+            "applicationSubCategory": "Browser extension",
+            "browserRequirements": "Desktop Chromium browser, version 116 or later",
+            "softwareVersion": "1.1.0",
+            "inLanguage": "es",
+            "isAccessibleForFree": true,
+            "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" },
+            "url": "https://tomygiordev.github.io/salida-de-audio/en/",
+            "downloadUrl": "https://github.com/tomygiordev/salida-de-audio/releases/latest/download/salida-de-audio.zip",
+            "installUrl": "https://tomygiordev.github.io/salida-de-audio/en/#install",
+            "codeRepository": "https://github.com/tomygiordev/salida-de-audio",
+            "image": "https://tomygiordev.github.io/salida-de-audio/icon-512.png"
+          },
+          {
+            "@type": "FAQPage",
+            "@id": "https://tomygiordev.github.io/salida-de-audio/en/#faq",
+            "inLanguage": "en",
+            "mainEntity": [
+              {
+                "@type": "Question",
+                "name": "Can I play one tab on my headphones and another on my speakers?",
+                "acceptedAnswer": { "@type": "Answer", "text": "Yes. Rumbo lets you choose the output device for each tab separately: for example, a video on your speakers and a call or music on your headphones, at the same time." }
+              },
+              {
+                "@type": "Question",
+                "name": "Does it change the audio output for the whole computer?",
+                "acceptedAnswer": { "@type": "Answer", "text": "No. It only changes where the tabs you pick play. The system’s default output and your other apps stay the same, and it does not touch the microphone." }
+              },
+              {
+                "@type": "Question",
+                "name": "Which browsers does it work in?",
+                "acceptedAnswer": { "@type": "Answer", "text": "Made for desktop Chromium browsers, version 116 or later, such as Chrome, Edge, Brave, Opera or Vivaldi. The automated test passed in Brave and Edge; the others are not verified. It does not work in Firefox, Safari or on phones." }
+              },
+              {
+                "@type": "Question",
+                "name": "Is it on the Chrome Web Store?",
+                "acceptedAnswer": { "@type": "Answer", "text": "No. Rumbo is not published in any extension store. You download it for free as a ZIP from GitHub and load it unpacked with the browser’s developer mode." }
+              },
+              {
+                "@type": "Question",
+                "name": "Why does it ask for microphone permission? Does it record anything?",
+                "acceptedAnswer": { "@type": "Answer", "text": "It records nothing. Chromium only shows audio device names if the extension has microphone permission. Rumbo asks once, closes the track immediately and only uses it to list your outputs. It has no content scripts, no site permissions, no network requests and no tracking." }
+              },
+              {
+                "@type": "Question",
+                "name": "Is the extension in English?",
+                "acceptedAnswer": { "@type": "Answer", "text": "Not yet: the extension’s own menu and messages are in Spanish. It only has a few buttons, and this page explains each one." }
+              }
+            ]
+          }
+        ]
+      }
+    </script>
+  </head>
+  <body>
+    <!--
+      THESIS: el cable de luz. Cada pestaña es una fuente con su propio cable
+      luminoso que viaja hasta un aparato físico; la página entera es un estudio
+      cobalto donde esos cables se enchufan, se desvían y se liberan. Rechaza la
+      plantilla de documentación (hero + tarjetas + lista).
+      OWN-WORLD: estudio cobalto con objetos de porcelana mate (parlante,
+      auriculares, monitor, ventana del navegador), cables de luz mandarina y
+      menta, piso de escenario con anillos, polvo en suspensión y grano.
+      Rótulos condensados tipo serigrafía de equipo de audio.
+      STORY: entendés qué hace en un vistazo, lo probás en la simulación, lo
+      instalás en cinco pasos y sabés qué no hace.
+      FIRST VIEWPORT: titular condensado enorme a la izquierda con la descarga
+      a mano; a la derecha la escena renderizada con la ventana flotante y los
+      dos cables hacia parlante y auriculares.
+      FORM: escena de producto renderizada en SVG, canvas y CSS.
+    -->
+    <svg class="defs" aria-hidden="true" focusable="false" width="0" height="0">
+      <defs>
+        <linearGradient id="g-sombra-v" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" style="stop-color: rgb(var(--c-abismo)); stop-opacity: 0" />
+          <stop offset="1" style="stop-color: rgb(var(--c-abismo)); stop-opacity: 0.28" />
+        </linearGradient>
+        <linearGradient id="g-sombra-h" x1="0" y1="0" x2="1" y2="0">
+          <stop offset="0" style="stop-color: rgb(var(--c-abismo)); stop-opacity: 0" />
+          <stop offset="1" style="stop-color: rgb(var(--c-abismo)); stop-opacity: 0.3" />
+        </linearGradient>
+        <linearGradient id="g-luz-v" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" style="stop-color: rgb(var(--c-celeste)); stop-opacity: 0.35" />
+          <stop offset="0.5" style="stop-color: rgb(var(--c-celeste)); stop-opacity: 0" />
+        </linearGradient>
+        <radialGradient id="g-cono" cx="0.5" cy="0.5" r="0.5">
+          <stop offset="0" style="stop-color: rgb(var(--c-cobalto))" />
+          <stop offset="0.7" style="stop-color: rgb(var(--c-noche))" />
+          <stop offset="1" style="stop-color: rgb(var(--c-abismo))" />
+        </radialGradient>
+        <radialGradient id="g-domo" cx="0.38" cy="0.34" r="0.7">
+          <stop offset="0" style="stop-color: rgb(var(--c-celeste))" />
+          <stop offset="0.55" style="stop-color: rgb(var(--c-cobalto))" />
+          <stop offset="1" style="stop-color: rgb(var(--c-noche))" />
+        </radialGradient>
+        <linearGradient id="g-pantalla" x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0" style="stop-color: rgb(var(--c-noche))" />
+          <stop offset="1" style="stop-color: rgb(var(--c-abismo))" />
+        </linearGradient>
+        <radialGradient id="g-sombra-piso" cx="0.5" cy="0.5" r="0.5">
+          <stop offset="0" style="stop-color: rgb(var(--c-abismo)); stop-opacity: 0.75" />
+          <stop offset="1" style="stop-color: rgb(var(--c-abismo)); stop-opacity: 0" />
+        </radialGradient>
+        <radialGradient id="g-halo-mandarina" cx="0.5" cy="0.5" r="0.5">
+          <stop offset="0" style="stop-color: rgb(var(--c-mandarina)); stop-opacity: 0.55" />
+          <stop offset="1" style="stop-color: rgb(var(--c-mandarina)); stop-opacity: 0" />
+        </radialGradient>
+        <radialGradient id="g-halo-menta" cx="0.5" cy="0.5" r="0.5">
+          <stop offset="0" style="stop-color: rgb(var(--c-menta)); stop-opacity: 0.5" />
+          <stop offset="1" style="stop-color: rgb(var(--c-menta)); stop-opacity: 0" />
+        </radialGradient>
+        <radialGradient id="g-halo-celeste" cx="0.5" cy="0.5" r="0.5">
+          <stop offset="0" style="stop-color: rgb(var(--c-celeste)); stop-opacity: 0.4" />
+          <stop offset="1" style="stop-color: rgb(var(--c-celeste)); stop-opacity: 0" />
+        </radialGradient>
+        <linearGradient id="g-haz" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" style="stop-color: rgb(var(--c-porcelana)); stop-opacity: 0.13" />
+          <stop offset="1" style="stop-color: rgb(var(--c-porcelana)); stop-opacity: 0" />
+        </linearGradient>
+        <radialGradient id="g-escenario" cx="0.5" cy="0.5" r="0.5">
+          <stop offset="0" style="stop-color: rgb(var(--c-cobalto)); stop-opacity: 0.45" />
+          <stop offset="1" style="stop-color: rgb(var(--c-cobalto)); stop-opacity: 0" />
+        </radialGradient>
+
+        <!-- Parlante de estantería, porcelana mate -->
+        <symbol id="s-parlante" viewBox="0 0 160 220">
+          <path class="f-porcelana" d="M128 14 L150 26 Q154 28 154 34 L154 200 Q154 206 148 207 L128 211 Z" />
+          <path class="f-sombra-35" d="M128 14 L150 26 Q154 28 154 34 L154 200 Q154 206 148 207 L128 211 Z" />
+          <rect class="f-porcelana s-borde" x="8" y="8" width="124" height="204" rx="12" />
+          <rect x="8" y="8" width="124" height="204" rx="12" fill="url(#g-sombra-v)" />
+          <rect x="8" y="8" width="124" height="204" rx="12" fill="url(#g-luz-v)" opacity="0.6" />
+          <circle class="f-noche" cx="70" cy="54" r="19" />
+          <circle cx="70" cy="54" r="13" fill="url(#g-domo)" />
+          <circle class="f-porcelana-55" cx="66" cy="49" r="3.5" />
+          <g class="cono">
+            <circle class="f-abismo" cx="70" cy="136" r="50" />
+            <circle class="f-noche" cx="70" cy="136" r="47" />
+            <circle cx="70" cy="136" r="42" fill="url(#g-cono)" />
+            <circle class="s-celeste-22" cx="70" cy="136" r="33" fill="none" />
+            <circle class="s-celeste-22" cx="70" cy="136" r="24" fill="none" />
+            <circle cx="70" cy="136" r="15" fill="url(#g-domo)" />
+            <ellipse class="f-porcelana-55" cx="64" cy="129" rx="5" ry="3.4" />
+          </g>
+          <rect class="f-abismo-70" x="50" y="194" width="40" height="7" rx="3.5" />
+          <circle class="f-abismo" cx="141" cy="150" r="4.5" />
+          <circle class="f-celeste" cx="141" cy="150" r="1.8" />
+        </symbol>
+
+        <!-- Auriculares cerrados -->
+        <symbol id="s-auris" viewBox="0 0 220 200">
+          <path class="s-porcelana" d="M38 116 C36 34 184 34 182 116" fill="none" stroke-width="14" stroke-linecap="round" />
+          <path class="s-sombra-25" d="M38 116 C36 34 184 34 182 116" fill="none" stroke-width="14" stroke-linecap="round" transform="translate(0 4)" opacity="0.6" />
+          <path class="s-noche" d="M50 100 C52 52 168 52 170 100" fill="none" stroke-width="7" stroke-linecap="round" />
+          <rect class="f-porcelana" x="30" y="104" width="16" height="24" rx="4" />
+          <rect class="f-porcelana" x="174" y="104" width="16" height="24" rx="4" />
+          <rect class="f-sombra-25" x="30" y="116" width="16" height="12" rx="4" />
+          <rect class="f-sombra-25" x="174" y="116" width="16" height="12" rx="4" />
+          <ellipse class="f-noche" cx="58" cy="150" rx="13" ry="33" />
+          <ellipse class="f-porcelana s-borde" cx="40" cy="150" rx="25" ry="38" />
+          <ellipse cx="40" cy="150" rx="25" ry="38" fill="url(#g-sombra-v)" />
+          <ellipse class="s-celeste-30" cx="38" cy="150" rx="13" ry="22" fill="none" />
+          <ellipse class="f-porcelana-55" cx="32" cy="132" rx="5" ry="9" />
+          <ellipse class="f-noche" cx="162" cy="150" rx="13" ry="33" />
+          <ellipse class="f-porcelana s-borde" cx="180" cy="150" rx="25" ry="38" />
+          <ellipse cx="180" cy="150" rx="25" ry="38" fill="url(#g-sombra-v)" />
+          <ellipse cx="180" cy="150" rx="25" ry="38" fill="url(#g-sombra-h)" />
+          <ellipse class="s-celeste-30" cx="182" cy="150" rx="13" ry="22" fill="none" />
+        </symbol>
+
+        <!-- Monitor: la salida del sistema -->
+        <symbol id="s-monitor" viewBox="0 0 200 170">
+          <rect class="f-porcelana" x="88" y="122" width="24" height="30" />
+          <rect x="88" y="122" width="24" height="30" fill="url(#g-sombra-h)" />
+          <ellipse class="f-porcelana" cx="100" cy="154" rx="48" ry="9" />
+          <ellipse class="f-sombra-25" cx="100" cy="157" rx="44" ry="6" />
+          <rect class="f-porcelana s-borde" x="6" y="6" width="188" height="120" rx="11" />
+          <rect x="6" y="6" width="188" height="120" rx="11" fill="url(#g-sombra-v)" />
+          <rect x="15" y="15" width="170" height="100" rx="5" fill="url(#g-pantalla)" />
+          <path class="f-celeste-50" d="M86 56 h8 l10 -9 v34 l-10 -9 h-8 z" />
+          <path class="s-celeste-50" d="M110 56 q5 8 0 16 M116 50 q10 14 0 28" fill="none" stroke-width="3" stroke-linecap="round" />
+          <path class="f-porcelana-06" d="M15 15 h70 l-40 100 h-30 z" />
+        </symbol>
+
+        <!-- Marca Rumbo: una pestaña de la que salen dos cables de luz, cada uno a su jack (brand/rumbo-marca.svg) -->
+        <symbol id="s-marca" viewBox="0 0 32 32">
+          <rect class="f-cobalto" width="32" height="32" rx="8" />
+          <rect class="s-celeste-30" x="0.5" y="0.5" width="31" height="31" rx="7.5" fill="none" stroke-width="1" />
+          <path class="s-mandarina" d="M13 13 C13 19 8 18.5 8 23" fill="none" stroke-width="3" stroke-linecap="round" />
+          <path class="s-menta" d="M19 13 C19 19 24 18.5 24 23" fill="none" stroke-width="3" stroke-linecap="round" />
+          <circle class="f-mandarina" cx="8" cy="24.5" r="3.6" />
+          <circle class="f-noche" cx="8" cy="24.5" r="1.4" />
+          <circle class="f-menta" cx="24" cy="24.5" r="3.6" />
+          <circle class="f-noche" cx="24" cy="24.5" r="1.4" />
+          <path class="f-porcelana" d="M4 13.5 Q6.5 13.5 6.5 11 V9 Q6.5 6 9.5 6 H22.5 Q25.5 6 25.5 9 V11 Q25.5 13.5 28 13.5 Z" />
+        </symbol>
+
+        <!-- Logotipo «rumbo»: trazo monolínea; la «o» es un jack con la señal mandarina (brand/rumbo-logotipo.svg) -->
+        <symbol id="s-logotipo" viewBox="0 0 124 38">
+          <g class="s-porcelana" fill="none" stroke-width="6" stroke-linejoin="round">
+            <path d="M3 34 V14 M3 24 C3 19 7 17 13 17" />
+            <path d="M22 14 V25 C22 29 24.5 31 28 31 C31.5 31 34 29 34 25 M34 14 V34" />
+            <path d="M46 34 V14 M46 23 C46 19 48 17 51 17 C54 17 56 19 56 23 V34 M56 23 C56 19 58 17 61 17 C64 17 66 19 66 23 V34" />
+            <path d="M78 3 V34" />
+            <circle cx="87" cy="24" r="7" />
+            <circle cx="113" cy="24" r="7" />
+          </g>
+          <circle class="f-mandarina" cx="113" cy="24" r="2.6" />
+        </symbol>
+
+        <symbol id="i-descarga" viewBox="0 0 24 24">
+          <path d="M12 3v12M7 10l5 5 5-5M5 20h14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" />
+        </symbol>
+        <symbol id="i-flecha" viewBox="0 0 24 24">
+          <path d="M5 12h13M13 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" />
+        </symbol>
+      </defs>
+    </svg>
+
+    <a class="saltar" href="#contenido">Skip to main content</a>
+
+    <header class="barra" data-barra>
+      <div class="barra__interior">
+        <a class="marca" href="#inicio" aria-label="Rumbo, home">
+          <svg class="marca__icono" width="32" height="32" aria-hidden="true"><use href="#s-marca" /></svg>
+          <svg class="marca__logotipo" width="78" height="24" viewBox="0 0 124 38" aria-hidden="true"><use href="#s-logotipo" /></svg>
+        </a>
+
+        <button
+          type="button"
+          class="barra__menu"
+          aria-expanded="false"
+          aria-controls="navegacion"
+          data-menu
+        >
+          <span class="barra__menu-lineas" aria-hidden="true"></span>
+          Menu
+        </button>
+
+        <nav id="navegacion" class="nav" aria-label="Main navigation">
+          <a href="#how">How it works</a>
+          <a href="#demo">Simulator</a>
+          <a href="#install">Install</a>
+          <a href="#privacy">Privacy</a>
+          <a href="#limits">Limits</a>
+          <a href="#faq">FAQ</a>
+          <a href="https://github.com/tomygiordev/salida-de-audio" target="_blank" rel="noopener noreferrer">Code</a>
+          <a class="nav__idioma" href="../" hreflang="es" lang="es">Español</a>
+        </nav>
+
+        <a
+          class="boton boton--chico"
+          href="https://github.com/tomygiordev/salida-de-audio/releases/latest/download/salida-de-audio.zip"
+        >
+          <svg width="16" height="16" aria-hidden="true"><use href="#i-descarga" /></svg>
+          Download
+        </a>
+      </div>
+    </header>
+
+    <main id="contenido">
+      <!-- ============ HERO ============ -->
+      <section id="inicio" class="hero" aria-labelledby="hero-titulo" data-hero>
+        <canvas class="hero__polvo" aria-hidden="true" data-polvo></canvas>
+        <div class="hero__grilla">
+          <div class="hero__copia">
+            <h1 id="hero-titulo" class="hero__titulo" data-revelar>
+              <span class="hero__antetitulo">Rumbo · per-tab audio output</span>
+              <span class="linea">Choose where</span>
+              <span class="linea"><span class="suena">each<svg class="suena__onda" viewBox="0 0 200 20" preserveAspectRatio="none" aria-hidden="true"><path d="M0 10 Q 12.5 0 25 10 T 50 10 T 75 10 T 100 10 T 125 10 T 150 10 T 175 10 T 200 10" /></svg></span> tab plays.</span>
+            </h1>
+            <p class="hero__bajada" data-revelar>
+              Rumbo is a free browser extension: keep a video on your speakers and send a call or a music tab to your headphones, without changing your computer’s default output.
+            </p>
+
+            <div class="hero__acciones" data-revelar>
+              <a
+                class="boton boton--grande"
+                href="https://github.com/tomygiordev/salida-de-audio/releases/latest/download/salida-de-audio.zip"
+              >
+                <svg width="20" height="20" aria-hidden="true"><use href="#i-descarga" /></svg>
+                Download salida-de-audio.zip
+              </a>
+              <a class="enlace-flecha" href="#install">
+                How to install it, step by step
+                <svg width="18" height="18" aria-hidden="true"><use href="#i-flecha" /></svg>
+              </a>
+            </div>
+
+            <p class="hero__nota" data-revelar>
+              It is not in any extension store: you download the ZIP and load it unpacked in your browser.
+            </p>
+
+            <ul class="hero__datos" aria-label="At a glance" data-revelar>
+              <li>Free</li>
+              <li>Desktop Chromium 116+</li>
+              <li>Tested in Brave and Edge</li>
+              <li>Shortcut <kbd>Alt</kbd>+<kbd>Shift</kbd>+<kbd>A</kbd></li>
+            </ul>
+          </div>
+
+          <figure class="hero__escena" data-escena>
+            <svg
+              class="escena"
+              viewBox="0 22 720 610"
+              role="img"
+              aria-labelledby="escena-desc"
+            >
+              <title id="escena-desc">
+                Illustration: a browser window with two tabs. An orange light cable carries the video to a speaker and a green one carries the music to headphones.
+              </title>
+
+              <g data-capa data-prof="0.15">
+                <path d="M300 -60 L470 -60 L700 640 L60 640 Z" fill="url(#g-haz)" />
+                <ellipse cx="380" cy="575" rx="360" ry="80" fill="url(#g-escenario)" />
+                <ellipse class="s-celeste-14" cx="380" cy="575" rx="330" ry="66" fill="none" />
+                <ellipse class="s-celeste-18" cx="380" cy="575" rx="245" ry="49" fill="none" />
+                <ellipse class="s-celeste-22" cx="380" cy="575" rx="160" ry="32" fill="none" stroke-dasharray="2 6" />
+              </g>
+
+              <g data-capa data-prof="0.55" data-grupo="parlante">
+                <ellipse cx="170" cy="602" rx="120" ry="26" fill="url(#g-halo-mandarina)" class="halo-pulso" />
+                <g class="ondas ondas--mandarina" aria-hidden="true">
+                  <circle cx="160" cy="494" r="58" />
+                  <circle cx="160" cy="494" r="58" />
+                  <circle cx="160" cy="494" r="58" />
+                </g>
+                <path class="f-porcelana" d="M80 584 v20 a90 16 0 0 0 180 0 v-20 z" />
+                <path d="M80 584 v20 a90 16 0 0 0 180 0 v-20 z" fill="url(#g-sombra-h)" />
+                <path class="f-sombra-25" d="M80 584 v20 a90 16 0 0 0 180 0 v-20 z" />
+                <ellipse class="f-porcelana s-borde" cx="170" cy="584" rx="90" ry="16" />
+                <ellipse cx="166" cy="578" rx="70" ry="7" fill="url(#g-sombra-piso)" />
+                <use href="#s-parlante" x="98" y="374" width="144" height="198" />
+              </g>
+
+              <g data-cable="a" class="cable cable--mandarina">
+                <path class="cable__aura" d="M150 312 C260 340 300 470 228 508" />
+                <path class="cable__cuerpo" d="M150 312 C260 340 300 470 228 508" />
+                <path class="cable__nucleo" d="M150 312 C260 340 300 470 228 508" />
+                <g class="pulsos">
+                  <g class="pulso"><circle r="11" /><circle r="3.4" /></g>
+                  <g class="pulso"><circle r="11" /><circle r="3.4" /></g>
+                  <g class="pulso"><circle r="11" /><circle r="3.4" /></g>
+                </g>
+              </g>
+
+              <g data-capa data-prof="0.8" data-grupo="auris">
+                <ellipse cx="560" cy="588" rx="104" ry="22" fill="url(#g-halo-menta)" class="halo-pulso halo-pulso--b" />
+                <g class="ondas ondas--menta" aria-hidden="true">
+                  <circle cx="560" cy="440" r="70" />
+                  <circle cx="560" cy="440" r="70" />
+                  <circle cx="560" cy="440" r="70" />
+                </g>
+                <path class="f-porcelana" d="M500 578 v14 a60 12 0 0 0 120 0 v-14 z" />
+                <path d="M500 578 v14 a60 12 0 0 0 120 0 v-14 z" fill="url(#g-sombra-h)" />
+                <ellipse class="f-porcelana s-borde" cx="560" cy="578" rx="60" ry="12" />
+                <ellipse cx="560" cy="576" rx="24" ry="5" fill="url(#g-sombra-piso)" />
+                <rect class="f-porcelana" x="554" y="352" width="12" height="226" rx="3" />
+                <rect x="554" y="352" width="12" height="226" rx="3" fill="url(#g-sombra-h)" />
+                <use href="#s-auris" x="450" y="304" width="220" height="200" />
+              </g>
+
+              <g data-cable="b" class="cable cable--menta">
+                <path class="cable__aura" d="M330 312 C340 470 470 560 490 488" />
+                <path class="cable__cuerpo" d="M330 312 C340 470 470 560 490 488" />
+                <path class="cable__nucleo" d="M330 312 C340 470 470 560 490 488" />
+                <g class="pulsos">
+                  <g class="pulso"><circle r="11" /><circle r="3.4" /></g>
+                  <g class="pulso"><circle r="11" /><circle r="3.4" /></g>
+                  <g class="pulso"><circle r="11" /><circle r="3.4" /></g>
+                </g>
+              </g>
+
+              <g data-capa data-prof="1" data-grupo="ventana">
+                <rect class="f-noche" x="38" y="52" width="400" height="262" rx="18" />
+                <rect class="f-abismo-70" x="38" y="52" width="400" height="262" rx="18" />
+                <rect class="f-noche" x="140" y="300" width="20" height="15" rx="3" />
+                <rect class="f-noche" x="320" y="300" width="20" height="15" rx="3" />
+                <rect class="f-porcelana s-celeste-50" x="30" y="40" width="400" height="262" rx="18" />
+                <path class="f-celeste-22" d="M30 58 Q30 40 48 40 H412 Q430 40 430 58 V86 H30 Z" />
+                <!-- pestaña 1 -->
+                <path class="f-porcelana" d="M44 86 V61 Q44 52 53 52 H200 Q209 52 209 61 V86 Z" />
+                <circle class="f-mandarina-30" cx="60" cy="70" r="9" />
+                <circle class="f-mandarina" cx="60" cy="70" r="4.5" />
+                <text class="txt-pestana" x="72" y="74.5">Live video</text>
+                <rect class="f-mandarina" x="171" y="63" width="28" height="14" rx="7" />
+                <text class="txt-on" x="185" y="73.2">ON</text>
+                <!-- pestaña 2 -->
+                <path class="f-porcelana-45" d="M213 86 V61 Q213 52 222 52 H368 Q377 52 377 61 V86 Z" />
+                <circle class="f-menta-30" cx="229" cy="70" r="9" />
+                <circle class="f-menta" cx="229" cy="70" r="4.5" />
+                <text class="txt-pestana" x="241" y="74.5">Call or music</text>
+                <rect class="f-menta" x="339" y="63" width="28" height="14" rx="7" />
+                <text class="txt-on" x="353" y="73.2">ON</text>
+                <!-- controles de ventana -->
+                <path class="s-abismo-45" d="M388 63 h8 M403 59 h7 v7 h-7 z M417 59 l7 7 M424 59 l-7 7" fill="none" stroke-width="1.4" />
+                <!-- barra de herramientas -->
+                <path class="s-abismo-45" d="M50 104 l-5 -5 5 -5 M64 94 l5 5 -5 5" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" transform="translate(0 0)" />
+                <rect class="f-celeste-22" x="80" y="93" width="280" height="22" rx="11" />
+                <rect class="f-abismo-18" x="96" y="102" width="118" height="4" rx="2" />
+                <rect class="f-cobalto" x="374" y="92" width="24" height="24" rx="6" />
+                <path class="f-porcelana" d="M379 101.5 h3.5 l4.5 -4 v13 l-4.5 -4 h-3.5 z" />
+                <path class="s-porcelana" d="M390 101 q2 3 0 6" fill="none" stroke-width="1.6" stroke-linecap="round" />
+                <rect class="f-mandarina" x="388" y="107" width="20" height="12" rx="3" />
+                <text class="txt-on txt-on--chico" x="398" y="116">ON</text>
+                <path class="s-abismo-45" d="M412 98 h8 v4 a3 3 0 1 1 0 4 v4 h-8 z" fill="none" stroke-width="1.4" stroke-linejoin="round" />
+                <rect class="f-celeste-50" x="30" y="122" width="400" height="1" />
+                <!-- contenido: video -->
+                <rect x="44" y="134" width="224" height="152" rx="10" fill="url(#g-pantalla)" />
+                <path class="f-cobalto-60" d="M44 250 Q100 206 150 236 T268 222 V276 Q268 286 258 286 H54 Q44 286 44 276 Z" />
+                <path class="f-celeste-22" d="M44 262 Q120 236 180 258 T268 250 V276 Q268 286 258 286 H54 Q44 286 44 276 Z" />
+                <circle class="f-porcelana-12" cx="214" cy="170" r="16" />
+                <rect class="f-mandarina" x="56" y="146" width="50" height="15" rx="3" />
+                <text class="txt-on" x="81" y="156.6">LIVE</text>
+                <circle class="f-porcelana" cx="156" cy="206" r="21" />
+                <path class="f-cobalto" d="M150 196 l16 10 -16 10 z" />
+                <rect class="f-porcelana-25" x="56" y="272" width="200" height="4" rx="2" />
+                <rect class="f-mandarina" x="56" y="272" width="122" height="4" rx="2" />
+                <!-- contenido: música -->
+                <rect class="f-celeste-16" x="280" y="134" width="138" height="88" rx="10" />
+                <rect class="f-menta" x="292" y="146" width="34" height="34" rx="7" />
+                <path class="s-abismo-70" d="M304 172 v-15 l10 -3 v14" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
+                <circle class="f-abismo-70" cx="302" cy="172" r="3" />
+                <circle class="f-abismo-70" cx="312" cy="169" r="3" />
+                <rect class="f-abismo-35" x="334" y="150" width="70" height="5" rx="2.5" />
+                <rect class="f-abismo-18" x="334" y="161" width="48" height="5" rx="2.5" />
+                <g class="eq" transform="translate(292 212)">
+                  <rect x="0" y="-14" width="6" height="14" rx="2" />
+                  <rect x="9.5" y="-14" width="6" height="14" rx="2" />
+                  <rect x="19" y="-14" width="6" height="14" rx="2" />
+                  <rect x="28.5" y="-14" width="6" height="14" rx="2" />
+                  <rect x="38" y="-14" width="6" height="14" rx="2" />
+                  <rect x="47.5" y="-14" width="6" height="14" rx="2" />
+                  <rect x="57" y="-14" width="6" height="14" rx="2" />
+                  <rect x="66.5" y="-14" width="6" height="14" rx="2" />
+                  <rect x="76" y="-14" width="6" height="14" rx="2" />
+                  <rect x="85.5" y="-14" width="6" height="14" rx="2" />
+                  <rect x="95" y="-14" width="6" height="14" rx="2" />
+                  <rect x="104.5" y="-14" width="6" height="14" rx="2" />
+                </g>
+                <rect class="f-celeste-12" x="280" y="232" width="138" height="54" rx="10" />
+                <rect class="f-abismo-18" x="292" y="246" width="100" height="5" rx="2.5" />
+                <rect class="f-abismo-12" x="292" y="258" width="78" height="5" rx="2.5" />
+                <rect class="f-abismo-12" x="292" y="270" width="88" height="5" rx="2.5" />
+              </g>
+            </svg>
+          </figure>
+        </div>
+        <a class="hero__bajar" href="#how" aria-label="Scroll to How it works">
+          <span aria-hidden="true"></span>
+        </a>
+      </section>
+
+      <!-- ============ CÓMO FUNCIONA ============ -->
+      <section id="how" class="cadena" aria-labelledby="como-titulo">
+        <div class="envoltura">
+          <header class="encabezado">
+            <h2 id="como-titulo" class="titulo-seccion" data-revelar>
+              Every tab gets its own cable.
+            </h2>
+            <p class="encabezado__bajada" data-revelar>
+              Pick the output from the extension menu. Everything else keeps playing where it was.
+            </p>
+          </header>
+
+          <div class="cadena__pista" data-pista>
+            <svg class="cadena__cable" data-cable-svg aria-hidden="true" focusable="false">
+              <defs>
+                <linearGradient id="g-cable-luz" gradientUnits="userSpaceOnUse" data-cable-grad>
+                  <stop offset="0" style="stop-color: rgb(var(--c-mandarina))" />
+                  <stop offset="1" style="stop-color: rgb(var(--c-menta))" />
+                </linearGradient>
+              </defs>
+              <path class="cc cc-sombra" />
+              <path class="cc cc-borde" />
+              <path class="cc cc-funda" />
+              <path class="cc cc-brillo" />
+              <path class="cc cc-aura" />
+              <path class="cc cc-luz" />
+              <path class="cc cc-filamento" />
+              <g class="cc-chispas">
+                <g class="cc-chispa"><circle r="9" /><circle r="2.8" /></g>
+                <g class="cc-chispa"><circle r="9" /><circle r="2.8" /></g>
+                <g class="cc-chispa"><circle r="9" /><circle r="2.8" /></g>
+                <g class="cc-frente"><circle r="16" /><circle r="4.5" /></g>
+              </g>
+              <path class="cc-medida" />
+            </svg>
+
+            <ol class="cadena__estaciones">
+              <li class="estacion">
+                <div class="estacion__ilus" aria-hidden="true" data-revelar>
+                  <svg viewBox="0 0 240 180">
+                    <ellipse class="piso" cx="120" cy="171" rx="108" ry="8" />
+                    <g class="dibujo">
+                      <rect class="f-noche s-celeste-30" x="30" y="14" width="180" height="120" rx="12" />
+                      <rect class="f-celeste-22" x="44" y="30" width="110" height="7" rx="3.5" />
+                      <rect class="f-celeste-12" x="44" y="50" width="152" height="22" rx="6" />
+                      <circle class="s-celeste-50" cx="57" cy="61" r="5" fill="none" stroke-width="1.6" />
+                      <rect class="f-celeste-22" x="70" y="58" width="80" height="6" rx="3" />
+                      <rect class="f-cobalto-60 s-celeste" x="44" y="78" width="152" height="22" rx="6" stroke-width="1.4" />
+                      <circle class="s-porcelana" cx="57" cy="89" r="5" fill="none" stroke-width="1.6" />
+                      <circle class="f-porcelana" cx="57" cy="89" r="2.4" />
+                      <rect class="f-porcelana-55" x="70" y="86" width="70" height="6" rx="3" />
+                      <rect class="f-mandarina" x="160" y="84" width="28" height="10" rx="5" />
+                      <rect class="f-celeste-12" x="44" y="106" width="152" height="18" rx="6" />
+                      <g class="tecla-grupo">
+                        <rect class="f-porcelana" x="22" y="136" width="56" height="28" rx="6" />
+                        <rect class="f-sombra-25" x="22" y="156" width="56" height="8" rx="4" />
+                        <text class="txt-tecla" x="50" y="154">Alt</text>
+                        <rect class="f-porcelana" x="86" y="136" width="68" height="28" rx="6" />
+                        <rect class="f-sombra-25" x="86" y="156" width="68" height="8" rx="4" />
+                        <text class="txt-tecla" x="120" y="154">Shift</text>
+                        <rect class="f-mandarina" x="162" y="136" width="56" height="28" rx="6" />
+                        <rect class="f-sombra-25" x="162" y="156" width="56" height="8" rx="4" />
+                        <text class="txt-tecla" x="190" y="154">A</text>
+                      </g>
+                    </g>
+                  </svg>
+                </div>
+                <span class="estacion__jack" aria-hidden="true"><span></span></span>
+                <div class="estacion__copia" data-revelar>
+                  <h3 class="estacion__titulo">Pick the output</h3>
+                  <p class="estacion__texto">
+                    From the extension menu, or with <kbd>Alt</kbd>+<kbd>Shift</kbd>+<kbd>A</kbd> to cycle through devices. The change applies live.
+                  </p>
+                </div>
+              </li>
+
+              <li class="estacion">
+                <div class="estacion__ilus" aria-hidden="true" data-revelar>
+                  <svg viewBox="0 0 240 180">
+                    <ellipse class="piso" cx="120" cy="171" rx="108" ry="8" />
+                    <g class="dibujo" transform="translate(0 4)">
+                      <rect class="f-porcelana-12 s-celeste-30" x="16" y="30" width="208" height="56" rx="12" />
+                      <rect class="f-porcelana" x="26" y="40" width="98" height="36" rx="8" />
+                      <circle class="f-mandarina" cx="42" cy="58" r="5" />
+                      <rect class="f-abismo-35" x="54" y="55" width="40" height="6" rx="3" />
+                      <rect class="f-mandarina" x="98" y="51" width="20" height="14" rx="7" />
+                      <rect class="f-porcelana-45" x="130" y="40" width="84" height="36" rx="8" />
+                      <circle class="f-menta" cx="146" cy="58" r="5" />
+                      <rect class="f-abismo-35" x="158" y="55" width="30" height="6" rx="3" />
+                      <rect class="f-menta" x="192" y="51" width="18" height="14" rx="7" />
+                      <g class="icono-on">
+                        <rect class="f-cobalto s-celeste-50" x="84" y="98" width="62" height="62" rx="16" />
+                        <path class="f-porcelana" d="M100 122 h8 l11 -10 v30 l-11 -10 h-8 z" />
+                        <path class="s-porcelana" d="M124 121 q5 6 0 12" fill="none" stroke-width="3" stroke-linecap="round" />
+                        <rect class="f-mandarina" x="124" y="136" width="40" height="24" rx="6" />
+                        <text class="txt-on txt-on--grande" x="144" y="153">ON</text>
+                      </g>
+                    </g>
+                  </svg>
+                </div>
+                <span class="estacion__jack" aria-hidden="true"><span></span></span>
+                <div class="estacion__copia" data-revelar>
+                  <h3 class="estacion__titulo">See what is rerouted</h3>
+                  <p class="estacion__texto">
+                    Rerouted tabs show <strong>ON</strong> and are listed in the menu, each with its output.
+                  </p>
+                </div>
+              </li>
+
+              <li class="estacion">
+                <div class="estacion__ilus" aria-hidden="true" data-revelar>
+                  <svg viewBox="0 0 240 180">
+                    <ellipse class="piso" cx="120" cy="171" rx="108" ry="8" />
+                    <g class="dibujo" transform="translate(0 10)">
+                      <path class="s-celeste-30" d="M10 116 H70" fill="none" stroke-width="6" stroke-linecap="round" />
+                      <g class="ficha-suelta">
+                        <path class="s-mandarina" d="M14 84 C40 84 50 84 80 84" fill="none" stroke-width="5" stroke-linecap="round" />
+                        <rect class="f-porcelana" x="78" y="72" width="44" height="24" rx="6" />
+                        <rect class="f-sombra-25" x="78" y="86" width="44" height="10" rx="5" />
+                        <rect class="f-celeste" x="122" y="79" width="26" height="10" rx="2" />
+                        <rect class="f-porcelana" x="146" y="80" width="10" height="8" rx="4" />
+                      </g>
+                      <rect class="f-porcelana s-borde" x="176" y="56" width="50" height="60" rx="10" />
+                      <rect x="176" y="56" width="50" height="60" rx="10" fill="url(#g-sombra-v)" />
+                      <circle class="f-abismo" cx="201" cy="86" r="9" />
+                      <circle class="f-noche" cx="201" cy="86" r="5" />
+                      <rect class="f-noche s-celeste-30" x="40" y="128" width="160" height="26" rx="13" />
+                      <text class="txt-liberar" x="120" y="145.5">Release</text>
+                    </g>
+                  </svg>
+                </div>
+                <span class="estacion__jack" aria-hidden="true"><span></span></span>
+                <div class="estacion__copia" data-revelar>
+                  <h3 class="estacion__titulo">Release it whenever you like</h3>
+                  <p class="estacion__texto">
+                    With <strong>Liberar</strong> (Release) or by choosing «Predeterminado del sistema» (system default), the tab stops being captured and goes back to the normal output. Closing the tab or unplugging the device also releases it.
+                  </p>
+                </div>
+              </li>
+            </ol>
+          </div>
+          <p class="cadena__nota" data-revelar>
+            Prefer another shortcut? Change it on your browser’s shortcuts page: <code data-dir-atajos>chrome://extensions/shortcuts</code>
+            (the extensions address with <code>/shortcuts</code> at the end).
+          </p>
+        </div>
+      </section>
+
+      <!-- ============ SIMULADOR ============ -->
+      <section id="demo" class="demo" aria-labelledby="demo-titulo" data-demo>
+        <div class="envoltura">
+          <header class="encabezado encabezado--demo">
+            <h2 id="demo-titulo" class="titulo-seccion" data-revelar>
+              Try it here before installing.
+            </h2>
+            <p class="encabezado__bajada" data-revelar>
+              Pick one of the sample tabs and change its output in the menu replica, or tap a device directly. The replica is translated; the real extension menu is in Spanish.
+            </p>
+          </header>
+
+          <div class="consola" data-revelar>
+            <div class="consola__barra">
+              <p class="consola__sello">
+                <span class="consola__led" aria-hidden="true"></span>
+                Simulation · Generic devices · Plays no sound
+              </p>
+              <div class="consola__botones">
+                <button type="button" id="sim-cycle-btn" class="boton-util">
+                  Try shortcut <kbd>Alt+Shift+A</kbd>
+                </button>
+                <button type="button" id="sim-perm-toggle" class="boton-util" aria-pressed="false">
+                  Show first-use notice
+                </button>
+              </div>
+            </div>
+
+            <div class="consola__cuerpo">
+              <!-- Navegador simulado + réplica del menú -->
+              <div class="navegador">
+                <div class="navegador__pestanas" role="group" aria-label="Sample tabs">
+                  <button type="button" class="sim-tab is-current" data-sim-tab="video" aria-pressed="true">
+                    <span class="sim-tab__punto sim-tab__punto--mandarina" aria-hidden="true"></span>
+                    <span class="sim-tab__texto">Live video</span>
+                    <span class="sim-on" data-tab-pill="video">ON</span>
+                  </button>
+                  <button type="button" class="sim-tab" data-sim-tab="call" aria-pressed="false">
+                    <span class="sim-tab__punto sim-tab__punto--menta" aria-hidden="true"></span>
+                    <span class="sim-tab__texto">Call or music</span>
+                    <span class="sim-on" data-tab-pill="call">ON</span>
+                  </button>
+                </div>
+                <div class="navegador__herramientas" aria-hidden="true">
+                  <span class="navegador__direccion"><span></span></span>
+                  <span class="navegador__ext" title="Extension icon">
+                    <img src="../icon128.png" alt="" width="18" height="18" />
+                    <span id="sim-ext-badge" class="navegador__badge">ON</span>
+                  </span>
+                </div>
+                <div class="navegador__pagina">
+                  <div class="navegador__fondo" aria-hidden="true">
+                    <span></span><span></span><span></span><span></span>
+                  </div>
+
+                  <div class="popup" role="region" aria-label="Replica of the Rumbo menu">
+                    <header class="header">
+                      <h3 class="title">Rumbo</h3>
+                      <p id="tab-title" class="tab-title">Live video</p>
+                    </header>
+
+                    <section id="permission-box" class="notice notice-warn" hidden>
+                      <p class="notice-text">
+                        To see the names of your output devices, enable the audio permission once. Nothing is recorded.
+                      </p>
+                      <button id="permission-btn" type="button" class="btn btn-primary">
+                        Enable devices
+                      </button>
+                    </section>
+
+                    <section class="section" aria-labelledby="devices-heading">
+                      <div class="section-head">
+                        <h4 id="devices-heading" class="section-title">This tab</h4>
+                        <span id="route-status" class="status-pill">Custom</span>
+                      </div>
+                      <ul id="device-list" class="device-list">
+                        <li>
+                          <button type="button" class="device-btn" data-device-id="default" aria-pressed="false">
+                            <span class="device-radio" aria-hidden="true"></span>
+                            <span class="device-label">System default</span>
+                          </button>
+                        </li>
+                        <li>
+                          <button type="button" class="device-btn is-active" data-device-id="speakers" aria-pressed="true">
+                            <span class="device-radio" aria-hidden="true"></span>
+                            <span class="device-label">Desktop speakers</span>
+                            <span class="device-tag">Active</span>
+                          </button>
+                        </li>
+                        <li>
+                          <button type="button" class="device-btn" data-device-id="headphones" aria-pressed="false">
+                            <span class="device-radio" aria-hidden="true"></span>
+                            <span class="device-label">USB headphones</span>
+                          </button>
+                        </li>
+                      </ul>
+                    </section>
+
+                    <section id="other-tabs-section" class="section section-divider" aria-labelledby="other-heading">
+                      <h4 id="other-heading" class="section-title">Other tabs</h4>
+                      <ul id="other-tabs-list" class="routed-list">
+                        <li class="routed-item">
+                          <div class="routed-meta">
+                            <span class="routed-title">Call or music</span>
+                            <span class="routed-device">USB headphones</span>
+                          </div>
+                          <button type="button" class="btn btn-release">Release</button>
+                        </li>
+                      </ul>
+                    </section>
+
+                    <footer class="footer">
+                      <span id="shortcut-hint" class="shortcut-hint">Shortcut: Alt+Shift+A</span>
+                    </footer>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Escenario: cables hacia los dispositivos -->
+              <div class="escenario" data-escenario>
+                <p class="escenario__titulo">Where each tab plays</p>
+                <div class="escenario__lienzo" data-lienzo>
+                  <svg class="escenario__cables" data-cables aria-hidden="true" focusable="false"></svg>
+
+                  <button type="button" class="ficha ficha--mandarina" data-fuente="video" aria-pressed="true">
+                    <span class="ficha__punto" aria-hidden="true"></span>
+                    <span class="ficha__texto">Live video</span>
+                  </button>
+                  <button type="button" class="ficha ficha--menta" data-fuente="call" aria-pressed="false">
+                    <span class="ficha__punto" aria-hidden="true"></span>
+                    <span class="ficha__texto">Call or music</span>
+                  </button>
+
+                  <button type="button" class="equipo" data-equipo="speakers">
+                    <span class="equipo__icono" aria-hidden="true">
+                      <span class="equipo__onda equipo__onda--video"></span>
+                      <span class="equipo__onda equipo__onda--call"></span>
+                      <svg viewBox="0 0 160 220"><use href="#s-parlante" /></svg>
+                    </span>
+                    <span class="equipo__nombre">Desktop speakers</span>
+                  </button>
+                  <button type="button" class="equipo" data-equipo="headphones">
+                    <span class="equipo__icono" aria-hidden="true">
+                      <span class="equipo__onda equipo__onda--video"></span>
+                      <span class="equipo__onda equipo__onda--call"></span>
+                      <svg viewBox="0 0 220 200"><use href="#s-auris" /></svg>
+                    </span>
+                    <span class="equipo__nombre">USB headphones</span>
+                  </button>
+                  <button type="button" class="equipo equipo--sistema" data-equipo="default">
+                    <span class="equipo__icono" aria-hidden="true">
+                      <span class="equipo__onda equipo__onda--video"></span>
+                      <span class="equipo__onda equipo__onda--call"></span>
+                      <svg viewBox="0 0 200 170"><use href="#s-monitor" /></svg>
+                    </span>
+                    <span class="equipo__nombre">System default</span>
+                  </button>
+                </div>
+                <noscript>
+                  <p class="escenario__sinjs">The simulation needs JavaScript to move.</p>
+                </noscript>
+                <p class="escenario__ayuda">
+                  Choosing <strong>System default</strong> or pressing <strong>Release</strong> stops capturing the tab and it plays through the computer’s normal output again.
+                </p>
+                <p id="demo-live" class="solo-lector" aria-live="polite"></p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ============ INSTALACIÓN ============ -->
+      <section id="install" class="instalar" aria-labelledby="instalar-titulo" data-progreso>
+        <div class="envoltura instalar__grilla">
+          <header class="instalar__cabeza">
+            <h2 id="instalar-titulo" class="titulo-seccion" data-revelar>
+              Install it in five steps.
+            </h2>
+            <p class="encabezado__bajada" data-revelar>
+              It is not in any extension store: you install it from the unzipped folder in a desktop Chromium browser (version 116 or later), such as Chrome, Edge, Brave, Opera or Vivaldi.
+            </p>
+          </header>
+
+          <div class="pasos-pista">
+          <div class="pasos__cable" aria-hidden="true"><span class="pasos__luz"></span></div>
+          <ol class="pasos">
+
+            <li class="paso" data-umbral="0.06" data-revelar>
+              <span class="paso__jack" aria-hidden="true">1</span>
+              <div class="paso__cuerpo">
+                <h3 class="paso__titulo">Download the ZIP file</h3>
+                <p class="paso__texto">
+                  Get the ready-to-use package from the latest release on GitHub.
+                </p>
+                <a
+                  class="boton"
+                  href="https://github.com/tomygiordev/salida-de-audio/releases/latest/download/salida-de-audio.zip"
+                >
+                  <svg width="18" height="18" aria-hidden="true"><use href="#i-descarga" /></svg>
+                  Download salida-de-audio.zip
+                </a>
+              </div>
+            </li>
+
+            <li class="paso" data-umbral="0.27" data-revelar>
+              <span class="paso__jack" aria-hidden="true">2</span>
+              <div class="paso__cuerpo">
+                <h3 class="paso__titulo">Unzip it into a folder that stays put</h3>
+                <p class="paso__texto">
+                  Extract the ZIP to a fixed location (for example, inside Documents). Do not delete or move that folder afterwards: the browser loads the extension from there.
+                </p>
+                <div class="ruta" aria-hidden="true">
+                  <svg viewBox="0 0 24 24" width="18" height="18"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z" /></svg>
+                  <span>Documents</span>
+                  <span class="ruta__sep">/</span>
+                  <span class="ruta__final">salida-de-audio</span>
+                </div>
+              </div>
+            </li>
+
+            <li class="paso" data-umbral="0.5" data-revelar>
+              <span class="paso__jack" aria-hidden="true">3</span>
+              <div class="paso__cuerpo">
+                <h3 class="paso__titulo">Open the extensions page</h3>
+                <p class="paso__texto">
+                  Internal browser addresses (like <code>chrome://</code>) cannot be opened from a web page. Pick your browser, copy the address and paste it into the address bar:
+                </p>
+                <fieldset class="navegadores" data-navegadores>
+                  <legend class="solo-lector">Your browser</legend>
+                  <label><input type="radio" name="navegador" value="chrome" checked /><span>Chrome</span></label>
+                  <label><input type="radio" name="navegador" value="edge" /><span>Edge</span></label>
+                  <label><input type="radio" name="navegador" value="brave" /><span>Brave</span></label>
+                  <label><input type="radio" name="navegador" value="opera" /><span>Opera</span></label>
+                  <label><input type="radio" name="navegador" value="vivaldi" /><span>Vivaldi</span></label>
+                </fieldset>
+                <p class="navegadores__detectado" data-detectado hidden></p>
+                <div class="copiar">
+                  <code id="ext-url" class="copiar__codigo">chrome://extensions</code>
+                  <button type="button" id="copy-url-btn" class="copiar__boton">
+                    <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true">
+                      <rect x="9" y="9" width="12" height="12" rx="2" />
+                      <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1" />
+                    </svg>
+                    <span id="copy-btn-label">Copy address</span>
+                  </button>
+                </div>
+                <p id="copy-status" class="copiar__estado" role="status" aria-live="polite"></p>
+              </div>
+            </li>
+
+            <li class="paso" data-umbral="0.72" data-revelar>
+              <span class="paso__jack" aria-hidden="true">4</span>
+              <div class="paso__cuerpo">
+                <h3 class="paso__titulo">Turn on developer mode and load the folder</h3>
+                <p class="paso__texto">
+                  On the extensions page, turn on <strong>developer mode</strong>, use the <strong>load unpacked</strong> option and choose the <code>salida-de-audio</code> folder. The exact names of these options vary a little between browsers.
+                </p>
+                <div class="maqueta" aria-hidden="true">
+                  <span class="maqueta__boton">Load unpacked</span>
+                  <span class="maqueta__interruptor">
+                    Developer mode
+
+                    <span class="maqueta__perilla"></span>
+                  </span>
+                </div>
+              </div>
+            </li>
+
+            <li class="paso" data-umbral="0.92" data-revelar>
+              <span class="paso__jack" aria-hidden="true">5</span>
+              <div class="paso__cuerpo">
+                <h3 class="paso__titulo">Open the extension and press «Habilitar dispositivos»</h3>
+                <p class="paso__texto">
+                  Click the <strong>Rumbo</strong> icon and press <strong>Habilitar dispositivos</strong> (Enable devices) once to see the names of your speakers and headphones.
+                </p>
+              </div>
+            </li>
+          </ol>
+          </div>
+        </div>
+      </section>
+
+      <!-- ============ PRIVACIDAD ============ -->
+      <section id="privacy" class="privacidad" aria-labelledby="privacidad-titulo">
+        <div class="envoltura privacidad__grilla">
+          <div class="privacidad__texto">
+            <h2 id="privacidad-titulo" class="titulo-seccion" data-revelar>
+              Why does it ask for microphone permission?</h2>
+            <p data-revelar>
+              Chromium requires microphone permission to show audio device names. Without it, the browser hides the label of every output.
+            </p>
+            <p data-revelar>
+              The permission is requested <strong>only once</strong> and applies <strong>only to the extension</strong>. <strong>It records nothing.</strong>
+            </p>
+          </div>
+
+          <div class="visor" aria-hidden="true" data-revelar>
+            <div class="visor__panel">
+              <p class="visor__rotulo">Without permission</p>
+              <ul class="visor__lista">
+                <li><span class="visor__radio"></span><span class="visor__tapado"></span></li>
+                <li><span class="visor__radio"></span><span class="visor__tapado visor__tapado--corto"></span></li>
+              </ul>
+            </div>
+            <div class="visor__llave">
+              <svg viewBox="0 0 48 48" width="44" height="44">
+                <rect x="10" y="20" width="28" height="22" rx="5" />
+                <path d="M16 20v-5a8 8 0 0 1 15.5-2.8" />
+                <circle cx="24" cy="31" r="2.6" />
+              </svg>
+            </div>
+            <div class="visor__panel visor__panel--claro">
+              <p class="visor__rotulo">With permission</p>
+              <ul class="visor__lista">
+                <li><span class="visor__radio"></span>Desktop speakers</li>
+                <li><span class="visor__radio"></span>USB headphones</li>
+              </ul>
+            </div>
+          </div>
+
+          <ul class="garantias" aria-label="Privacy guarantees">
+            <li class="garantia" data-revelar>
+              <svg class="garantia__icono" viewBox="0 0 48 48" aria-hidden="true">
+                <rect x="17" y="6" width="14" height="24" rx="7" />
+                <path d="M11 22a13 13 0 0 0 26 0M24 35v7M17 42h14" />
+                <path class="garantia__tacha" d="M8 8l32 32" />
+              </svg>
+              <div>
+                <h3 class="garantia__titulo">Records nothing</h3>
+                <p>
+                  The permission is only used so Chromium reveals the names of your output devices.
+                </p>
+              </div>
+            </li>
+            <li class="garantia" data-revelar>
+              <svg class="garantia__icono" viewBox="0 0 48 48" aria-hidden="true">
+                <rect x="6" y="9" width="36" height="28" rx="5" />
+                <path d="M6 17h36" />
+                <path d="M18 27l4 4 8-8" />
+              </svg>
+              <div>
+                <h3 class="garantia__titulo">No site permissions or content scripts</h3>
+                <p>
+                  It does not ask for access to the pages you visit and has no content scripts.
+                </p>
+              </div>
+            </li>
+            <li class="garantia" data-revelar>
+              <svg class="garantia__icono" viewBox="0 0 48 48" aria-hidden="true">
+                <path d="M8 20a24 24 0 0 1 32 0M14 27a15 15 0 0 1 20 0M20 34a6 6 0 0 1 8 0" />
+                <circle cx="24" cy="40" r="1.6" />
+                <path class="garantia__tacha" d="M8 8l32 32" />
+              </svg>
+              <div>
+                <h3 class="garantia__titulo">No network requests, no tracking</h3>
+                <p>
+                  It works locally in your browser: it sends no data to the internet and logs no activity.
+                </p>
+              </div>
+            </li>
+          </ul>
+        </div>
+      </section>
+
+      <!-- ============ LÍMITES ============ -->
+      <section id="limits" class="limites" aria-labelledby="limites-titulo">
+        <div class="envoltura">
+          <div class="placa" data-revelar>
+            <span class="placa__tornillo placa__tornillo--1" aria-hidden="true"></span>
+            <span class="placa__tornillo placa__tornillo--2" aria-hidden="true"></span>
+            <span class="placa__tornillo placa__tornillo--3" aria-hidden="true"></span>
+            <span class="placa__tornillo placa__tornillo--4" aria-hidden="true"></span>
+
+            <header class="placa__cabeza">
+              <h2 id="limites-titulo" class="titulo-seccion">Limits and compatibility</h2>
+              <p class="encabezado__bajada">
+                What the extension really does, and restrictions that come from Chromium.
+              </p>
+            </header>
+
+            <dl class="placa__filas">
+              <div class="fila">
+                <dt>Per-tab audio output only</dt>
+                <dd>
+                  It only changes where each tab plays. It does not pick the microphone or change the system’s default output.
+                </dd>
+              </div>
+              <div class="fila">
+                <dt>Fullscreen while active</dt>
+                <dd>
+                  While a tab’s audio is rerouted, fullscreen may stay inside the browser window.
+                </dd>
+              </div>
+              <div class="fila">
+                <dt>Pages that cannot be captured</dt>
+                <dd>
+                  Internal browser pages and the extension store cannot be captured.
+                </dd>
+              </div>
+              <div class="fila">
+                <dt>Supported browsers</dt>
+                <dd>
+                  Made for desktop Chromium browsers, version 116 or later, such as Chrome, Edge, Brave, Opera or Vivaldi. The automated test passed in Brave and Edge; the others are not verified. It does not work in Firefox, Safari or on phones.
+                </dd>
+              </div>
+              <div class="fila">
+                <dt>First permission and microphone</dt>
+                <dd>
+                  Granting the initial permission may require some microphone to be present on the computer.
+                </dd>
+              </div>
+            </dl>
+          </div>
+        </div>
+      </section>
+
+      <!-- ============ FAQ ============
+           Mismo texto que el FAQPage del JSON-LD del <head>: si cambiás uno, cambiá el otro. -->
+      <section id="faq" class="preguntas" aria-labelledby="preguntas-titulo">
+        <div class="envoltura preguntas__grilla">
+          <header class="preguntas__cabeza">
+            <h2 id="preguntas-titulo" class="titulo-seccion" data-revelar>Frequently asked questions</h2>
+            <p class="encabezado__bajada" data-revelar>
+              What people usually ask when they want to send one tab’s audio to a different speaker or to their headphones.
+            </p>
+          </header>
+          <div class="preguntas__lista">
+            <details class="pregunta" data-revelar>
+              <summary><h3 class="pregunta__titulo">Can I play one tab on my headphones and another on my speakers?</h3></summary>
+              <p>
+                Yes. Rumbo lets you choose the output device for each tab separately: for example, a video on your speakers and a call or music on your headphones, at the same time.
+              </p>
+            </details>
+            <details class="pregunta" data-revelar>
+              <summary><h3 class="pregunta__titulo">Does it change the audio output for the whole computer?</h3></summary>
+              <p>
+                No. It only changes where the tabs you pick play. The system’s default output and your other apps stay the same, and it does not touch the microphone.
+              </p>
+            </details>
+            <details class="pregunta" data-revelar>
+              <summary><h3 class="pregunta__titulo">Which browsers does it work in?</h3></summary>
+              <p>
+                Made for desktop Chromium browsers, version 116 or later, such as Chrome, Edge, Brave, Opera or Vivaldi. The automated test passed in Brave and Edge; the others are not verified. It does not work in Firefox, Safari or on phones.
+              </p>
+            </details>
+            <details class="pregunta" data-revelar>
+              <summary><h3 class="pregunta__titulo">Is it on the Chrome Web Store?</h3></summary>
+              <p>
+                No. Rumbo is not published in any extension store. You download it for free as a ZIP from GitHub and load it unpacked with the browser’s developer mode.
+              </p>
+            </details>
+            <details class="pregunta" data-revelar>
+              <summary><h3 class="pregunta__titulo">Why does it ask for microphone permission? Does it record anything?</h3></summary>
+              <p>
+                It records nothing. Chromium only shows audio device names if the extension has microphone permission. Rumbo asks once, closes the track immediately and only uses it to list your outputs. It has no content scripts, no site permissions, no network requests and no tracking.
+              </p>
+            </details>
+            <details class="pregunta" data-revelar>
+              <summary><h3 class="pregunta__titulo">Is the extension in English?</h3></summary>
+              <p>
+                Not yet: the extension’s own menu and messages are in Spanish. It only has a few buttons, and this page explains each one.
+              </p>
+            </details>
+          </div>
+        </div>
+      </section>
+
+      <!-- ============ CIERRE ============ -->
+      <section class="cierre" aria-labelledby="cierre-titulo" data-cierre>
+        <div class="envoltura cierre__grilla">
+          <div class="cierre__enchufe" aria-hidden="true">
+            <svg viewBox="0 0 520 200" class="enchufe">
+              <g class="enchufe__ficha">
+                <path class="enchufe__cable-aura" d="M-1400 100 H200" />
+                <path class="enchufe__cable" d="M-1400 100 H200" />
+                <rect class="f-porcelana" x="196" y="78" width="120" height="44" rx="10" />
+                <rect x="196" y="78" width="120" height="44" rx="10" fill="url(#g-sombra-v)" />
+                <rect class="f-sombra-25" x="226" y="78" width="4" height="44" />
+                <rect class="f-sombra-25" x="238" y="78" width="4" height="44" />
+                <rect class="f-celeste" x="316" y="91" width="64" height="18" rx="3" />
+                <rect class="f-noche" x="342" y="91" width="4" height="18" />
+                <rect class="f-porcelana" x="376" y="92" width="26" height="16" rx="8" />
+              </g>
+              <rect class="f-noche s-celeste-30" x="330" y="50" width="170" height="100" rx="22" />
+              <circle class="f-abismo" cx="415" cy="100" r="26" />
+              <circle class="f-noche s-celeste-50" cx="415" cy="100" r="14" />
+              <circle class="enchufe__anillo" cx="415" cy="100" r="20" />
+              <circle class="enchufe__brillo" cx="415" cy="100" r="40" fill="url(#g-halo-mandarina)" />
+            </svg>
+          </div>
+          <div class="cierre__texto">
+            <h2 id="cierre-titulo" class="cierre__titulo" data-revelar>
+              Every tab, in its place.
+            </h2>
+            <p class="cierre__bajada" data-revelar>
+              Download the ZIP, load it in your browser and choose where each one plays.
+            </p>
+            <div class="cierre__acciones" data-revelar>
+              <a
+                class="boton boton--grande"
+                href="https://github.com/tomygiordev/salida-de-audio/releases/latest/download/salida-de-audio.zip"
+              >
+                <svg width="20" height="20" aria-hidden="true"><use href="#i-descarga" /></svg>
+                Download salida-de-audio.zip
+              </a>
+              <a
+                class="enlace-flecha"
+                href="https://github.com/tomygiordev/salida-de-audio"
+                target="_blank"
+                rel="noopener noreferrer"
+              >
+                View the code on GitHub
+                <svg width="18" height="18" aria-hidden="true"><use href="#i-flecha" /></svg>
+              </a>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <footer class="pie">
+      <div class="envoltura pie__interior">
+        <div class="pie__marca">
+          <svg width="26" height="26" aria-hidden="true"><use href="#s-marca" /></svg>
+          <span>Rumbo · Per-tab audio output · Free extension (Manifest V3)</span>
+        </div>
+        <nav class="pie__enlaces" aria-label="Project links">
+          <a href="https://github.com/tomygiordev/salida-de-audio/releases/latest/download/salida-de-audio.zip">Download ZIP</a>
+          <a href="https://github.com/tomygiordev/salida-de-audio" target="_blank" rel="noopener noreferrer">Source code</a>
+          <a href="https://github.com/tomygiordev/salida-de-audio/issues" target="_blank" rel="noopener noreferrer">Report a problem</a>
+        </nav>
+      </div>
+    </footer>
+
+    <script src="../escena.js" defer></script>
+    <script src="../demo.js" defer></script>
+  </body>
+</html>

@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 172 44" width="344" height="88" role="img" aria-labelledby="t">
+  <title id="t">Rumbo</title>
+  <!-- Firma: marca + logotipo, para fondos oscuros (abismo o noche). La marca mide 44 de alto; el logotipo se alinea a su línea de base. -->
+  <g transform="scale(1.375)">
+    <rect width="32" height="32" rx="8" fill="#2442E0"/>
+    <rect x="0.5" y="0.5" width="31" height="31" rx="7.5" fill="none" stroke="#8FA6FF" stroke-opacity="0.35"/>
+    <path d="M13 13 C13 19 8 18.5 8 23" fill="none" stroke="#FF7A3D" stroke-width="3" stroke-linecap="round"/>
+    <path d="M19 13 C19 19 24 18.5 24 23" fill="none" stroke="#5FF2C4" stroke-width="3" stroke-linecap="round"/>
+    <circle cx="8" cy="24.5" r="3.6" fill="#FF7A3D"/>
+    <circle cx="8" cy="24.5" r="1.4" fill="#0F1C6B"/>
+    <circle cx="24" cy="24.5" r="3.6" fill="#5FF2C4"/>
+    <circle cx="24" cy="24.5" r="1.4" fill="#0F1C6B"/>
+    <path d="M4 13.5 Q6.5 13.5 6.5 11 V9 Q6.5 6 9.5 6 H22.5 Q25.5 6 25.5 9 V11 Q25.5 13.5 28 13.5 Z" fill="#F4F1E8"/>  </g>
+  <g transform="translate(56 4)">
+    <g fill="none" stroke="#F4F1E8" stroke-width="6" stroke-linejoin="round">
+      <path d="M3 34 V14 M3 24 C3 19 7 17 13 17"/>
+      <path d="M22 14 V25 C22 29 24.5 31 28 31 C31.5 31 34 29 34 25 M34 14 V34"/>
+      <path d="M46 34 V14 M46 23 C46 19 48 17 51 17 C54 17 56 19 56 23 V34 M56 23 C56 19 58 17 61 17 C64 17 66 19 66 23 V34"/>
+      <path d="M78 3 V34"/>
+      <circle cx="87" cy="24" r="7"/>
+      <circle cx="113" cy="24" r="7"/>
+    </g>
+    <circle cx="113" cy="24" r="2.6" fill="#FF7A3D"/>  </g>
+</svg>
+
