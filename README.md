@@ -60,3 +60,7 @@ Los íconos se regeneran con `node extension/tools/make-icons.mjs`. La marca, la
 ## Problemas y sugerencias
 
 Abrí un [issue](https://github.com/tomygiordev/rumbo/issues).
+
+## Licencia
+
+[MIT](LICENSE)
