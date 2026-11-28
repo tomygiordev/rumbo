@@ -63,6 +63,9 @@ const RESTRICTED_PREFIXES = [
   'chrome://',
   'brave://',
   'edge://',
+  'opera://',
+  'vivaldi://',
+  'extension://',
   'chrome-extension://',
   'chrome-search://',
   'devtools://',
@@ -75,6 +78,8 @@ const WEBSTORE_PREFIXES = [
   'http://chrome.google.com/webstore',
   'https://chromewebstore.google.com',
   'http://chromewebstore.google.com',
+  'https://microsoftedge.microsoft.com/addons',
+  'https://addons.opera.com',
 ];
 
 export function getUncapturableReason(url) {
@@ -108,7 +113,7 @@ export function formatError(err) {
     lower.includes('activetab') ||
     lower.includes('cannot be captured')
   ) {
-    return 'No se puede capturar el audio de esta página (las páginas internas de Brave/Chrome y la tienda de extensiones no lo permiten).';
+    return 'No se puede capturar el audio de esta página (las páginas internas del navegador y las tiendas de extensiones no lo permiten).';
   }
 
   if (lower.includes('active stream') || lower.includes('already being captured')) {

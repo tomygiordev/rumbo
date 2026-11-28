@@ -1,4 +1,8 @@
+/* Salida de audio — simulador interactivo y botón de copiar.
+   Es una simulación visual: no usa APIs de audio ni reproduce sonido. */
 (() => {
+  "use strict";
+
   const DEVICES = [
     { id: "default", label: "Predeterminado del sistema", routed: false },
     { id: "speakers", label: "Parlantes de escritorio", routed: true },
@@ -9,38 +13,39 @@
     activeTabId: "video",
     showPermissionBox: false,
     tabs: [
-      { id: "video", title: "Video en vivo", deviceId: "speakers" },
-      { id: "call", title: "Llamada o música", deviceId: "headphones" },
+      { id: "video", title: "Video en vivo", deviceId: "speakers", tono: "mandarina" },
+      { id: "call", title: "Llamada o música", deviceId: "headphones", tono: "menta" },
     ],
   };
 
-  const tabTitleEl = document.getElementById("tab-title");
-  const routeStatusEl = document.getElementById("route-status");
-  const deviceListEl = document.getElementById("device-list");
-  const otherSectionEl = document.getElementById("other-tabs-section");
-  const otherListEl = document.getElementById("other-tabs-list");
-  const permissionBoxEl = document.getElementById("permission-box");
-  const permissionBtnEl = document.getElementById("permission-btn");
-  const shortcutHintEl = document.getElementById("shortcut-hint");
-  const extBadgeEl = document.getElementById("sim-ext-badge");
-  const cycleBtnEl = document.getElementById("sim-cycle-btn");
-  const permToggleEl = document.getElementById("sim-perm-toggle");
-  const routingBoardEl = document.getElementById("routing-board");
-  const routingSvgEl = document.getElementById("routing-svg");
-  const liveRegionEl = document.getElementById("demo-live");
+  const $ = (id) => document.getElementById(id);
+  const tabTitleEl = $("tab-title");
+  const routeStatusEl = $("route-status");
+  const deviceListEl = $("device-list");
+  const otherSectionEl = $("other-tabs-section");
+  const otherListEl = $("other-tabs-list");
+  const permissionBoxEl = $("permission-box");
+  const permissionBtnEl = $("permission-btn");
+  const shortcutHintEl = $("shortcut-hint");
+  const extBadgeEl = $("sim-ext-badge");
+  const cycleBtnEl = $("sim-cycle-btn");
+  const permToggleEl = $("sim-perm-toggle");
+  const liveRegionEl = $("demo-live");
 
+  const demoEl = document.querySelector("[data-demo]");
+  const lienzoEl = document.querySelector("[data-lienzo]");
+  const cablesSvg = document.querySelector("[data-cables]");
   const simTabBtns = Array.from(document.querySelectorAll("[data-sim-tab]"));
-  const sourceCards = Array.from(
-    document.querySelectorAll("[data-source-card]")
-  );
+  const fichaBtns = Array.from(document.querySelectorAll("[data-fuente]"));
+  const equipoBtns = Array.from(document.querySelectorAll("[data-equipo]"));
 
-  function getDevice(deviceId) {
-    return DEVICES.find((d) => d.id === deviceId) || DEVICES[0];
-  }
+  if (!deviceListEl || !lienzoEl || !cablesSvg) return;
 
-  function getTab(tabId) {
-    return state.tabs.find((t) => t.id === tabId) || state.tabs[0];
-  }
+  const quietoMQ = window.matchMedia("(prefers-reduced-motion: reduce)");
+  let quieto = quietoMQ.matches;
+
+  const getDevice = (id) => DEVICES.find((d) => d.id === id) || DEVICES[0];
+  const getTab = (id) => state.tabs.find((t) => t.id === id) || state.tabs[0];
 
   function announce(message) {
     if (!liveRegionEl) return;
@@ -50,6 +55,7 @@
     });
   }
 
+  /* ---------- Réplica del menú (misma estructura que extension/popup.html) ---------- */
   function renderPopup() {
     const currentTab = getTab(state.activeTabId);
     const currentDevice = getDevice(currentTab.deviceId);
@@ -60,21 +66,18 @@
     extBadgeEl.hidden = !currentDevice.routed;
 
     permissionBoxEl.hidden = !state.showPermissionBox;
-    permToggleEl.setAttribute(
-      "aria-pressed",
-      state.showPermissionBox ? "true" : "false"
-    );
+    permToggleEl.setAttribute("aria-pressed", state.showPermissionBox ? "true" : "false");
 
-    deviceListEl.textContent = "";
+    const fragment = document.createDocumentFragment();
     DEVICES.forEach((device) => {
       const isSelected = device.id === currentTab.deviceId;
       const li = document.createElement("li");
-
       const btn = document.createElement("button");
       btn.type = "button";
       btn.className = "device-btn" + (isSelected ? " is-active" : "");
       btn.dataset.deviceId = device.id;
       btn.setAttribute("aria-pressed", isSelected ? "true" : "false");
+      btn.title = device.label;
 
       const radio = document.createElement("span");
       radio.className = "device-radio";
@@ -84,293 +87,338 @@
       label.className = "device-label";
       label.textContent = device.label;
 
-      const tag = document.createElement("span");
-      tag.className = "device-tag";
-      tag.textContent = isSelected ? "Activo" : "";
-
-      btn.append(radio, label, tag);
-      btn.addEventListener("click", () => {
-        selectDeviceForActiveTab(device.id);
-      });
-
+      btn.append(radio, label);
+      if (isSelected) {
+        const tag = document.createElement("span");
+        tag.className = "device-tag";
+        tag.textContent = "Activo";
+        btn.append(tag);
+      }
+      btn.addEventListener("click", () => selectDeviceForActiveTab(device.id, true));
       li.appendChild(btn);
-      deviceListEl.appendChild(li);
+      fragment.appendChild(li);
     });
+    deviceListEl.replaceChildren(fragment);
 
-    const otherRoutedTabs = state.tabs.filter(
+    const others = state.tabs.filter(
       (tab) => tab.id !== currentTab.id && getDevice(tab.deviceId).routed
     );
+    const otherFragment = document.createDocumentFragment();
+    others.forEach((tab) => {
+      const dev = getDevice(tab.deviceId);
+      const li = document.createElement("li");
+      li.className = "routed-item";
+      const meta = document.createElement("div");
+      meta.className = "routed-meta";
+      const title = document.createElement("span");
+      title.className = "routed-title";
+      title.textContent = tab.title;
+      const deviceSpan = document.createElement("span");
+      deviceSpan.className = "routed-device";
+      deviceSpan.textContent = dev.label;
+      meta.append(title, deviceSpan);
+      const releaseBtn = document.createElement("button");
+      releaseBtn.type = "button";
+      releaseBtn.className = "btn btn-release";
+      releaseBtn.textContent = "Liberar";
+      releaseBtn.setAttribute("aria-label", `Liberar salida de ${tab.title}`);
+      releaseBtn.addEventListener("click", () => releaseTab(tab.id));
+      li.append(meta, releaseBtn);
+      otherFragment.appendChild(li);
+    });
+    otherListEl.replaceChildren(otherFragment);
+    otherSectionEl.hidden = others.length === 0;
+  }
 
-    otherListEl.textContent = "";
-    if (otherRoutedTabs.length === 0) {
-      otherSectionEl.hidden = true;
-    } else {
-      otherSectionEl.hidden = false;
-      otherRoutedTabs.forEach((tab) => {
-        const dev = getDevice(tab.deviceId);
-        const li = document.createElement("li");
-        li.className = "routed-item";
+  /* ---------- Pestañas, fichas y dispositivos ---------- */
+  function renderControles() {
+    const actual = getTab(state.activeTabId);
+    simTabBtns.forEach((btn) => {
+      const tab = getTab(btn.dataset.simTab);
+      const esActual = tab.id === state.activeTabId;
+      btn.classList.toggle("is-current", esActual);
+      btn.setAttribute("aria-pressed", esActual ? "true" : "false");
+      const pill = btn.querySelector("[data-tab-pill]");
+      if (pill) pill.hidden = !getDevice(tab.deviceId).routed;
+    });
 
-        const meta = document.createElement("div");
-        meta.className = "routed-meta";
+    fichaBtns.forEach((btn) => {
+      const tab = getTab(btn.dataset.fuente);
+      const esActual = tab.id === state.activeTabId;
+      btn.setAttribute("aria-pressed", esActual ? "true" : "false");
+      btn.setAttribute(
+        "aria-label",
+        `${tab.title}: suena en ${getDevice(tab.deviceId).label}. Seleccionar esta pestaña.`
+      );
+    });
 
-        const title = document.createElement("span");
-        title.className = "routed-title";
-        title.textContent = tab.title;
+    equipoBtns.forEach((btn) => {
+      const id = btn.dataset.equipo;
+      const dev = getDevice(id);
+      const recibe = state.tabs.filter((t) => t.deviceId === id);
+      btn.classList.toggle("recibe", recibe.length > 0);
+      btn.classList.toggle("recibe-video", recibe.some((t) => t.id === "video"));
+      btn.classList.toggle("recibe-call", recibe.some((t) => t.id === "call"));
+      const esDelActual = actual.deviceId === id;
+      btn.setAttribute("aria-pressed", esDelActual ? "true" : "false");
+      btn.setAttribute("aria-label", `Mandar ${actual.title} a ${dev.label}`);
+    });
+  }
 
-        const deviceSpan = document.createElement("span");
-        deviceSpan.className = "routed-device";
-        deviceSpan.textContent = dev.label;
+  /* ---------- Escenario: posiciones en dos disposiciones ---------- */
+  const DISPOSICIONES = {
+    ancha: {
+      W: 640,
+      H: 480,
+      iconFrac: 0.56,
+      fichaW: 168,
+      equipoW: 172,
+      icono: 96,
+      fuentes: { video: [104, 150], call: [104, 330] },
+      equipos: { speakers: [500, 84], headphones: [500, 238], default: [500, 392] },
+      curva: (s, e) => [[s[0] + 150, s[1]], [e[0] - 170, e[1]]],
+    },
+    angosta: {
+      W: 360,
+      H: 520,
+      iconFrac: 0.68,
+      fichaW: 158,
+      equipoW: 118,
+      icono: 80,
+      fuentes: { video: [94, 56], call: [266, 120] },
+      equipos: { speakers: [60, 372], headphones: [180, 372], default: [300, 372] },
+      curva: (s, e) => [[s[0], s[1] + 150], [e[0], e[1] - 160]],
+    },
+  };
+  let disp = DISPOSICIONES.ancha;
+  let nombreDisp = "";
 
-        meta.append(title, deviceSpan);
+  const SVGNS = "http://www.w3.org/2000/svg";
+  const cables = {};
 
-        const releaseBtn = document.createElement("button");
-        releaseBtn.type = "button";
-        releaseBtn.className = "btn btn-release";
-        releaseBtn.textContent = "Liberar";
-        releaseBtn.setAttribute("aria-label", `Liberar ${tab.title}`);
-        releaseBtn.addEventListener("click", () => {
-          releaseTab(tab.id, true);
-        });
+  function crearCable(tab) {
+    const g = document.createElementNS(SVGNS, "g");
+    const trazos = ["cable__aura", "cable__cuerpo", "cable__nucleo"].map((clase) => {
+      const p = document.createElementNS(SVGNS, "path");
+      p.setAttribute("class", clase);
+      g.appendChild(p);
+      return p;
+    });
+    const pulsosG = document.createElementNS(SVGNS, "g");
+    const pulsos = [0, 1, 2].map(() => {
+      const pg = document.createElementNS(SVGNS, "g");
+      pg.setAttribute("class", "pulso");
+      const halo = document.createElementNS(SVGNS, "circle");
+      halo.setAttribute("r", "10");
+      const nucleo = document.createElementNS(SVGNS, "circle");
+      nucleo.setAttribute("r", "3.2");
+      pg.append(halo, nucleo);
+      pulsosG.appendChild(pg);
+      return pg;
+    });
+    g.appendChild(pulsosG);
+    cablesSvg.appendChild(g);
+    cables[tab.id] = { g, trazos, pulsos, fin: null, objetivo: null };
+  }
 
-        li.append(meta, releaseBtn);
-        otherListEl.appendChild(li);
+  state.tabs.forEach(crearCable);
+
+  function puntoEquipo(deviceId, tabId) {
+    const base = disp.equipos[deviceId];
+    const compartido = state.tabs.filter((t) => t.deviceId === deviceId).length > 1;
+    const desvio = compartido ? (tabId === "video" ? -10 : 10) : 0;
+    return disp === DISPOSICIONES.ancha
+      ? [base[0] - disp.icono * 0.2, base[1] + desvio]
+      : [base[0] + desvio, base[1] - disp.icono * 0.15];
+  }
+
+  function aplicarDisposicion() {
+    const ancho = lienzoEl.clientWidth;
+    const nuevo = ancho < 520 ? "angosta" : "ancha";
+    if (nuevo === nombreDisp) return;
+    nombreDisp = nuevo;
+    disp = DISPOSICIONES[nuevo];
+    lienzoEl.style.aspectRatio = `${disp.W} / ${disp.H}`;
+    lienzoEl.dataset.disp = nuevo;
+    lienzoEl.style.setProperty("--icono-frac", `${disp.iconFrac * 100}%`);
+    cablesSvg.setAttribute("viewBox", `0 0 ${disp.W} ${disp.H}`);
+
+    fichaBtns.forEach((btn) => {
+      const [x, y] = disp.fuentes[btn.dataset.fuente];
+      btn.style.left = `${(x / disp.W) * 100}%`;
+      btn.style.top = `${(y / disp.H) * 100}%`;
+      btn.style.width = `${(disp.fichaW / disp.W) * 100}%`;
+    });
+
+    equipoBtns.forEach((btn) => {
+      const [x, y] = disp.equipos[btn.dataset.equipo];
+      const w = disp.equipoW;
+      // el centro del ícono cae en (x, y)
+      btn.style.left = `${((x - w / 2) / disp.W) * 100}%`;
+      btn.style.top = `${((y - disp.icono / 2) / disp.H) * 100}%`;
+      btn.style.width = `${(w / disp.W) * 100}%`;
+    });
+
+    // saltar cables a su lugar en la nueva disposición
+    state.tabs.forEach((tab) => {
+      const c = cables[tab.id];
+      c.objetivo = puntoEquipo(tab.deviceId, tab.id);
+      c.fin = c.objetivo.slice();
+    });
+    dibujar(reloj);
+  }
+
+  let reloj = 0;
+
+  function dibujar(t) {
+    state.tabs.forEach((tab) => {
+      const c = cables[tab.id];
+      if (!c.fin) return;
+      const s = disp.fuentes[tab.id];
+      const e = c.fin;
+      const [c1, c2] = disp.curva(s, e);
+      const d = `M${s[0]} ${s[1]} C${c1[0].toFixed(1)} ${c1[1].toFixed(1)} ${c2[0].toFixed(1)} ${c2[1].toFixed(1)} ${e[0].toFixed(1)} ${e[1].toFixed(1)}`;
+      c.trazos.forEach((p) => p.setAttribute("d", d));
+
+      const libre = !getDevice(tab.deviceId).routed;
+      c.g.setAttribute(
+        "class",
+        "cable " +
+          (libre ? "cable--libre" : `cable--${tab.tono}`) +
+          (tab.id !== state.activeTabId ? " cable--atenuado" : "")
+      );
+
+      const vel = libre ? 0.12 : 0.32;
+      c.pulsos.forEach((pulso, i) => {
+        if (quieto) {
+          pulso.style.opacity = "0";
+          return;
+        }
+        const fase = (t * vel + i / c.pulsos.length) % 1;
+        const u = 1 - fase;
+        const x = u * u * u * s[0] + 3 * u * u * fase * c1[0] + 3 * u * fase * fase * c2[0] + fase * fase * fase * e[0];
+        const y = u * u * u * s[1] + 3 * u * u * fase * c1[1] + 3 * u * fase * fase * c2[1] + fase * fase * fase * e[1];
+        pulso.setAttribute("transform", `translate(${x.toFixed(1)} ${y.toFixed(1)})`);
+        pulso.style.opacity = String(Math.sin(Math.PI * fase));
       });
+    });
+  }
+
+  /* ---------- Bucle del escenario: solo con la sección visible ---------- */
+  let enVista = false;
+  let bucle = 0;
+  let ultimo = 0;
+
+  function cuadro(ahora) {
+    bucle = 0;
+    const dt = ultimo ? Math.min(0.05, (ahora - ultimo) / 1000) : 0.016;
+    ultimo = ahora;
+    reloj += dt;
+    const k = 1 - Math.exp(-dt / 0.11);
+    state.tabs.forEach((tab) => {
+      const c = cables[tab.id];
+      if (!c.fin || !c.objetivo) return;
+      c.fin[0] += (c.objetivo[0] - c.fin[0]) * k;
+      c.fin[1] += (c.objetivo[1] - c.fin[1]) * k;
+    });
+    dibujar(reloj);
+    if (corre()) bucle = requestAnimationFrame(cuadro);
+  }
+
+  const corre = () => enVista && !quieto && document.visibilityState === "visible";
+
+  function arrancar() {
+    if (demoEl) demoEl.classList.toggle("en-pausa", !corre() && !quieto);
+    if (!bucle && corre()) {
+      ultimo = 0;
+      bucle = requestAnimationFrame(cuadro);
     }
   }
 
-  function renderBrowserAndNodes() {
-    simTabBtns.forEach((btn) => {
-      const tab = getTab(btn.dataset.simTab);
-      const isCurrent = tab.id === state.activeTabId;
-      const isRouted = getDevice(tab.deviceId).routed;
-
-      btn.classList.toggle("is-current", isCurrent);
-      btn.setAttribute("aria-pressed", isCurrent ? "true" : "false");
-
-      const pill = btn.querySelector("[data-tab-pill]");
-      if (pill) {
-        pill.hidden = !isRouted;
-      }
-    });
-
-    sourceCards.forEach((card) => {
-      const tab = getTab(card.dataset.sourceCard);
-      const dev = getDevice(tab.deviceId);
-      const isCurrent = tab.id === state.activeTabId;
-
-      card.classList.toggle("is-selected", isCurrent);
-      card.classList.toggle("is-routed-source", dev.routed);
-      card.setAttribute("aria-pressed", isCurrent ? "true" : "false");
-
-      const badge = card.querySelector("[data-source-badge]");
-      if (badge) {
-        badge.hidden = !dev.routed;
-      }
-
-      const routeText = card.querySelector("[data-source-route]");
-      if (routeText) {
-        routeText.textContent = `→ ${dev.label}`;
-      }
-    });
-
-    DEVICES.forEach((device) => {
-      const sinkCard = document.querySelector(
-        `[data-sink-card="${device.id}"]`
-      );
-      const sinkList = document.querySelector(
-        `[data-sink-list="${device.id}"]`
-      );
-      if (!sinkCard || !sinkList) return;
-
-      const matchingTabs = state.tabs.filter((t) => t.deviceId === device.id);
-      sinkCard.classList.toggle("is-active-sink", matchingTabs.length > 0);
-
-      sinkList.textContent = "";
-      if (matchingTabs.length === 0) {
-        const empty = document.createElement("span");
-        empty.className = "sink-empty";
-        empty.textContent = "Sin pestañas acá";
-        sinkList.appendChild(empty);
-      } else {
-        matchingTabs.forEach((tab) => {
-          const chip = document.createElement("span");
-          chip.className = "assigned-chip";
-          chip.textContent = tab.title;
-          sinkList.appendChild(chip);
-        });
-      }
-    });
-  }
-
-  function drawCables() {
-    if (!routingBoardEl || !routingSvgEl) return;
-
-    const boardRect = routingBoardEl.getBoundingClientRect();
-    if (boardRect.width === 0 || boardRect.height === 0) return;
-
-    routingSvgEl.setAttribute(
-      "viewBox",
-      `0 0 ${boardRect.width} ${boardRect.height}`
-    );
-    routingSvgEl.textContent = "";
-
-    const countsByDevice = {};
-    state.tabs.forEach((t) => {
-      countsByDevice[t.deviceId] = (countsByDevice[t.deviceId] || 0) + 1;
-    });
-    const seenByDevice = {};
-
-    state.tabs.forEach((tab) => {
-      const outPort = routingBoardEl.querySelector(
-        `[data-port-out="${tab.id}"]`
-      );
-      const inPort = routingBoardEl.querySelector(
-        `[data-port-in="${tab.deviceId}"]`
-      );
-      if (!outPort || !inPort) return;
-
-      const outRect = outPort.getBoundingClientRect();
-      const inRect = inPort.getBoundingClientRect();
-
-      if (outRect.width === 0 || inRect.left <= outRect.right + 12) {
-        return;
-      }
-
-      const indexInSink = seenByDevice[tab.deviceId] || 0;
-      seenByDevice[tab.deviceId] = indexInSink + 1;
-      const totalInSink = countsByDevice[tab.deviceId] || 1;
-      const yOffset =
-        totalInSink > 1 ? (indexInSink - (totalInSink - 1) / 2) * 6 : 0;
-
-      const x1 = outRect.left - boardRect.left + outRect.width / 2;
-      const y1 = outRect.top - boardRect.top + outRect.height / 2;
-      const x2 = inRect.left - boardRect.left + inRect.width / 2;
-      const y2 = inRect.top - boardRect.top + inRect.height / 2 + yOffset;
-
-      const curve = Math.max(32, (x2 - x1) * 0.5);
-      const d = `M ${x1} ${y1} C ${x1 + curve} ${y1}, ${x2 - curve} ${y2}, ${x2} ${y2}`;
-
-      const path = document.createElementNS(
-        "http://www.w3.org/2000/svg",
-        "path"
-      );
-      const isRouted = getDevice(tab.deviceId).routed;
-      const isCurrent = tab.id === state.activeTabId;
-
-      path.setAttribute("d", d);
-      path.setAttribute(
-        "class",
-        [
-          "cable-path",
-          isRouted ? "is-routed" : "is-default",
-          !isCurrent ? "is-dimmed" : "",
-        ]
-          .filter(Boolean)
-          .join(" ")
-      );
-
-      routingSvgEl.appendChild(path);
-    });
+  function detener() {
+    if (bucle) cancelAnimationFrame(bucle);
+    bucle = 0;
+    if (demoEl) demoEl.classList.toggle("en-pausa", !quieto);
   }
 
   function renderAll() {
     renderPopup();
-    renderBrowserAndNodes();
-    window.requestAnimationFrame(drawCables);
+    renderControles();
+    state.tabs.forEach((tab) => {
+      const c = cables[tab.id];
+      c.objetivo = puntoEquipo(tab.deviceId, tab.id);
+      if (!c.fin || quieto || !corre()) c.fin = c.objetivo.slice();
+    });
+    dibujar(reloj);
+    arrancar();
   }
 
+  /* ---------- Acciones ---------- */
   function setActiveTab(tabId) {
     if (state.activeTabId === tabId) return;
     state.activeTabId = tabId;
     const tab = getTab(tabId);
-    const dev = getDevice(tab.deviceId);
     renderAll();
-    announce(`Pestaña seleccionada: ${tab.title}. Salida actual: ${dev.label}.`);
+    announce(`Pestaña seleccionada: ${tab.title}. Salida actual: ${getDevice(tab.deviceId).label}.`);
   }
 
-  function selectDeviceForActiveTab(deviceId) {
+  function selectDeviceForActiveTab(deviceId, desdeMenu) {
     const tab = getTab(state.activeTabId);
     tab.deviceId = deviceId;
     const dev = getDevice(deviceId);
     renderAll();
-
-    const activeBtn = deviceListEl.querySelector(
-      `[data-device-id="${deviceId}"]`
+    if (desdeMenu) {
+      const activeBtn = deviceListEl.querySelector(`[data-device-id="${deviceId}"]`);
+      if (activeBtn) activeBtn.focus({ preventScroll: true });
+    }
+    announce(
+      dev.routed
+        ? `${tab.title} ahora suena en ${dev.label}.`
+        : `${tab.title} liberada: vuelve a ${dev.label}.`
     );
-    if (activeBtn) {
-      activeBtn.focus({ preventScroll: true });
-    }
-
-    if (dev.routed) {
-      announce(`${tab.title} ahora suena en ${dev.label}.`);
-    } else {
-      announce(`${tab.title} liberada: vuelve a ${dev.label}.`);
-    }
   }
 
-  function releaseTab(tabId, restoreFocus) {
+  function releaseTab(tabId) {
     const tab = getTab(tabId);
     tab.deviceId = "default";
     renderAll();
-
-    if (restoreFocus) {
-      const currentActiveBtn = deviceListEl.querySelector(
-        ".device-btn.is-active"
-      );
-      if (currentActiveBtn) {
-        currentActiveBtn.focus({ preventScroll: true });
-      }
-    }
-
+    const currentActiveBtn = deviceListEl.querySelector(".device-btn.is-active");
+    if (currentActiveBtn) currentActiveBtn.focus({ preventScroll: true });
     announce(`${tab.title} liberada: vuelve a Predeterminado del sistema.`);
   }
 
-  let shortcutTimer = null;
+  let timerAtajo = 0;
   function cycleActiveTabDevice() {
     const tab = getTab(state.activeTabId);
     const idx = DEVICES.findIndex((d) => d.id === tab.deviceId);
-    const nextDevice = DEVICES[(idx + 1) % DEVICES.length];
-    tab.deviceId = nextDevice.id;
+    const next = DEVICES[(idx + 1) % DEVICES.length];
+    tab.deviceId = next.id;
     renderAll();
-
-    if (shortcutHintEl) {
-      shortcutHintEl.classList.add("is-pulsed");
-      window.clearTimeout(shortcutTimer);
-      shortcutTimer = window.setTimeout(() => {
-        shortcutHintEl.classList.remove("is-pulsed");
-      }, 700);
-    }
-
-    announce(
-      `Atajo Alt+Shift+A: ${tab.title} cambió a ${nextDevice.label}.`
-    );
+    if (shortcutHintEl) shortcutHintEl.classList.add("is-pulsed");
+    if (cycleBtnEl) cycleBtnEl.classList.add("destello");
+    window.clearTimeout(timerAtajo);
+    timerAtajo = window.setTimeout(() => {
+      if (shortcutHintEl) shortcutHintEl.classList.remove("is-pulsed");
+      if (cycleBtnEl) cycleBtnEl.classList.remove("destello");
+    }, 700);
+    announce(`Atajo Alt+Shift+A: ${tab.title} cambió a ${next.label}.`);
   }
 
-  simTabBtns.forEach((btn) => {
-    btn.addEventListener("click", () => {
-      setActiveTab(btn.dataset.simTab);
-    });
-  });
+  simTabBtns.forEach((btn) => btn.addEventListener("click", () => setActiveTab(btn.dataset.simTab)));
+  fichaBtns.forEach((btn) => btn.addEventListener("click", () => setActiveTab(btn.dataset.fuente)));
+  equipoBtns.forEach((btn) =>
+    btn.addEventListener("click", () => selectDeviceForActiveTab(btn.dataset.equipo, false))
+  );
 
-  sourceCards.forEach((card) => {
-    card.addEventListener("click", () => {
-      setActiveTab(card.dataset.sourceCard);
-    });
-  });
-
-  if (cycleBtnEl) {
-    cycleBtnEl.addEventListener("click", cycleActiveTabDevice);
-  }
+  if (cycleBtnEl) cycleBtnEl.addEventListener("click", cycleActiveTabDevice);
 
   if (permToggleEl) {
     permToggleEl.addEventListener("click", () => {
       state.showPermissionBox = !state.showPermissionBox;
       renderPopup();
-      window.requestAnimationFrame(drawCables);
       announce(
         state.showPermissionBox
-          ? "Mostrando aviso de permiso único en la simulación."
+          ? "Mostrando el aviso de permiso único en la simulación."
           : "Aviso de permiso oculto."
       );
     });
@@ -380,60 +428,122 @@
     permissionBtnEl.addEventListener("click", () => {
       state.showPermissionBox = false;
       renderPopup();
-      window.requestAnimationFrame(drawCables);
       const activeBtn = deviceListEl.querySelector(".device-btn.is-active");
-      if (activeBtn) {
-        activeBtn.focus({ preventScroll: true });
-      }
+      if (activeBtn) activeBtn.focus({ preventScroll: true });
       announce("Permiso simulado habilitado. Dispositivos visibles.");
     });
   }
 
   document.addEventListener("keydown", (event) => {
-    if (
-      event.altKey &&
-      event.shiftKey &&
-      !event.ctrlKey &&
-      !event.metaKey &&
-      event.code === "KeyA"
-    ) {
+    if (event.altKey && event.shiftKey && !event.ctrlKey && !event.metaKey && event.code === "KeyA") {
       event.preventDefault();
       cycleActiveTabDevice();
     }
   });
 
-  if ("ResizeObserver" in window && routingBoardEl) {
-    const observer = new ResizeObserver(() => {
-      drawCables();
-    });
-    observer.observe(routingBoardEl);
+  if ("ResizeObserver" in window) {
+    new ResizeObserver(() => aplicarDisposicion()).observe(lienzoEl);
   } else {
-    window.addEventListener("resize", drawCables);
+    window.addEventListener("resize", aplicarDisposicion);
   }
 
-  /* Copy button for brave://extensions */
+  if ("IntersectionObserver" in window && demoEl) {
+    new IntersectionObserver((entradas) => {
+      enVista = entradas[0].isIntersecting;
+      if (enVista) arrancar();
+      else detener();
+    }).observe(demoEl);
+  }
+
+  document.addEventListener("visibilitychange", () => {
+    if (document.visibilityState === "visible") arrancar();
+    else detener();
+  });
+
+  if (quietoMQ.addEventListener) {
+    quietoMQ.addEventListener("change", (e) => {
+      quieto = e.matches;
+      if (quieto) detener();
+      renderAll();
+    });
+  }
+
+  aplicarDisposicion();
+  renderAll();
+
+})();
+
+/* ---------- Página de extensiones según el navegador + copiar ---------- */
+(() => {
+  "use strict";
+
+  const NAVEGADORES = {
+    chrome: { nombre: "Chrome", dir: "chrome://extensions" },
+    edge: { nombre: "Edge", dir: "edge://extensions" },
+    brave: { nombre: "Brave", dir: "brave://extensions" },
+    opera: { nombre: "Opera", dir: "opera://extensions" },
+    vivaldi: { nombre: "Vivaldi", dir: "vivaldi://extensions" },
+  };
+
   const copyBtn = document.getElementById("copy-url-btn");
   const copyLabel = document.getElementById("copy-btn-label");
   const copyStatus = document.getElementById("copy-status");
   const extUrlEl = document.getElementById("ext-url");
-  const BRAVE_URL = "brave://extensions";
-  let copyResetTimer = null;
+  const detectadoEl = document.querySelector("[data-detectado]");
+  const atajosEls = Array.from(document.querySelectorAll("[data-dir-atajos]"));
+  const radios = Array.from(document.querySelectorAll('input[name="navegador"]'));
+  let actual = "chrome";
+  let copyResetTimer = 0;
 
-  async function copyBraveAddress() {
+  // Detección conservadora: solo cuando la señal es clara. Vivaldi se
+  // presenta como Chrome, así que no se puede distinguir con seguridad.
+  function detectar() {
+    try {
+      const ua = navigator.userAgent || "";
+      const marcas = ((navigator.userAgentData && navigator.userAgentData.brands) || []).map((b) => b.brand);
+      if (navigator.brave || marcas.includes("Brave")) return "brave";
+      if (/Edg\//.test(ua) || marcas.includes("Microsoft Edge")) return "edge";
+      if (/OPR\//.test(ua) || marcas.includes("Opera")) return "opera";
+      if (/Vivaldi\//.test(ua)) return "vivaldi";
+    } catch (e) {
+      /* sin detección */
+    }
+    return null;
+  }
+
+  function elegir(id) {
+    if (!NAVEGADORES[id]) id = "chrome";
+    actual = id;
+    const nav = NAVEGADORES[id];
+    if (extUrlEl) extUrlEl.textContent = nav.dir;
+    atajosEls.forEach((el) => (el.textContent = nav.dir + "/shortcuts"));
+    radios.forEach((r) => (r.checked = r.value === id));
+    if (copyStatus) copyStatus.textContent = "";
+  }
+
+  radios.forEach((r) => r.addEventListener("change", () => r.checked && elegir(r.value)));
+
+  const detectado = detectar();
+  elegir(detectado || "chrome");
+  if (detectado && detectadoEl) {
+    detectadoEl.textContent = `Elegimos ${NAVEGADORES[detectado].nombre} porque parece ser el navegador que estás usando.`;
+    detectadoEl.hidden = false;
+  }
+
+  async function copiarDireccion() {
+    const nav = NAVEGADORES[actual];
     let copied = false;
-
     if (navigator.clipboard && navigator.clipboard.writeText) {
       try {
-        await navigator.clipboard.writeText(BRAVE_URL);
+        await navigator.clipboard.writeText(nav.dir);
         copied = true;
       } catch {
         copied = false;
       }
     }
-
     if (!copied) {
       const temp = document.createElement("textarea");
-      temp.value = BRAVE_URL;
+      temp.value = nav.dir;
       temp.setAttribute("readonly", "");
       temp.style.position = "fixed";
       temp.style.opacity = "0";
@@ -448,12 +558,11 @@
     }
 
     window.clearTimeout(copyResetTimer);
-
     if (copied) {
       if (copyLabel) copyLabel.textContent = "Copiada";
+      copyBtn.classList.add("copiado");
       if (copyStatus) {
-        copyStatus.textContent =
-          "Dirección copiada. Pegala en la barra de direcciones de Brave.";
+        copyStatus.textContent = `Dirección copiada. Pegala en la barra de direcciones de ${nav.nombre}.`;
       }
     } else if (extUrlEl) {
       const selection = window.getSelection();
@@ -463,20 +572,13 @@
         selection.removeAllRanges();
         selection.addRange(range);
       }
-      if (copyStatus) {
-        copyStatus.textContent =
-          "Texto seleccionado: apretá Ctrl+C para copiarlo.";
-      }
+      if (copyStatus) copyStatus.textContent = "Texto seleccionado: apretá Ctrl+C para copiarlo.";
     }
-
     copyResetTimer = window.setTimeout(() => {
       if (copyLabel) copyLabel.textContent = "Copiar dirección";
+      copyBtn.classList.remove("copiado");
     }, 2400);
   }
 
-  if (copyBtn) {
-    copyBtn.addEventListener("click", copyBraveAddress);
-  }
-
-  renderAll();
+  if (copyBtn) copyBtn.addEventListener("click", copiarDireccion);
 })();
